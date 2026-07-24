@@ -102,7 +102,7 @@ export default function Home() {
           </Reveal>
           <Reveal className="hero-split-media" delay={120}>
             <div className="hero-split-blob" aria-hidden="true" />
-            <img src="/bouquet flower.jpeg" alt="Handmade crochet rose bouquet" />
+            <img src="/banner_image.png" alt="Handmade crochet yarn, hooks, and a work-in-progress crochet piece" />
           </Reveal>
         </div>
       </section>
@@ -159,7 +159,10 @@ export default function Home() {
           <div className="container">
             <Reveal className="spotlight-banner">
               <div className="spotlight-media">
-                <img src="/banner.png" alt="Handmade crochet yarn, hooks, and a work-in-progress crochet rose" />
+                <img
+                  src={spotlight.images?.[0] || spotlight.image}
+                  alt={spotlight.name}
+                />
               </div>
               <div className="spotlight-info">
                 <span className="spotlight-badge">Fan Favourite</span>
