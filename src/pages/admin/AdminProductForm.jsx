@@ -25,6 +25,8 @@ export default function AdminProductForm() {
   const [isNewCategory, setIsNewCategory] = useState(false)
   const [customCategory, setCustomCategory] = useState('')
   const [description, setDescription] = useState('')
+  const [colorsText, setColorsText] = useState('')
+  const [sizeGuide, setSizeGuide] = useState('')
   const [imageFile, setImageFile] = useState(null)
   const [videoFile, setVideoFile] = useState(null)
   const [videoError, setVideoError] = useState('')
@@ -40,6 +42,8 @@ export default function AdminProductForm() {
     if (isEdit && existing && !initialized) {
       setName(existing.name)
       setDescription(existing.description)
+      setColorsText((existing.colors || []).join(', '))
+      setSizeGuide(existing.sizeGuide || '')
       if (availableCategories.includes(existing.category)) {
         setCategory(existing.category)
       } else {
@@ -74,7 +78,11 @@ export default function AdminProductForm() {
   async function handleSubmit(e) {
     e.preventDefault()
     const finalCategory = isNewCategory ? customCategory.trim() : category
-    const payload = { name, category: finalCategory, description }
+    const colors = colorsText
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
+    const payload = { name, category: finalCategory, description, colors, sizeGuide }
     if (imageFile) payload.imageBlob = imageFile
     if (videoFile) payload.videoBlob = videoFile
 
@@ -144,6 +152,25 @@ export default function AdminProductForm() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
+          />
+        </label>
+
+        <label>
+          Colors (comma-separated, optional)
+          <input
+            value={colorsText}
+            onChange={(e) => setColorsText(e.target.value)}
+            placeholder="e.g. Red, Ivory, Dusty Rose"
+          />
+        </label>
+
+        <label>
+          Size Guide (optional)
+          <textarea
+            rows={3}
+            value={sizeGuide}
+            onChange={(e) => setSizeGuide(e.target.value)}
+            placeholder="e.g. Bouquet stands approx. 10 inches tall; bag measures 8 x 5 inches"
           />
         </label>
 
