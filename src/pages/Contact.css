@@ -1,0 +1,43 @@
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 64px;
+}
+
+.contact-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 36px;
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+
+.contact-card:hover { transform: translateY(-6px); }
+
+.contact-card p { color: var(--color-brown); margin-bottom: 20px; }
+
+.contact-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  text-align: center;
+}
+
+.contact-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-rose);
+  color: #fff;
+  font-family: var(--font-display);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .contact-cards, .contact-steps { grid-template-columns: 1fr; }
+}
