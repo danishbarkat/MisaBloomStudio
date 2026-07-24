@@ -2,10 +2,13 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AdminLayout from '../../components/AdminLayout'
 import { useProducts } from '../../hooks/useProducts'
-import { useObjectUrl } from '../../hooks/useObjectUrl'
+import { useObjectUrls } from '../../hooks/useObjectUrls'
 import './Admin.css'
 
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024
+const MAX_IMAGES = 6
+const MAX_VIDEOS = 2
+const DEFAULT_COLOR_HEX = '#c97b84'
 
 export default function AdminProductForm() {
   const { id } = useParams()
@@ -25,11 +28,20 @@ export default function AdminProductForm() {
   const [isNewCategory, setIsNewCategory] = useState(false)
   const [customCategory, setCustomCategory] = useState('')
   const [description, setDescription] = useState('')
-  const [colorsText, setColorsText] = useState('')
   const [sizeGuide, setSizeGuide] = useState('')
-  const [imageFile, setImageFile] = useState(null)
-  const [videoFile, setVideoFile] = useState(null)
+  const [colors, setColors] = useState([])
+  const [colorNameInput, setColorNameInput] = useState('')
+  const [colorHexInput, setColorHexInput] = useState(DEFAULT_COLOR_HEX)
+
+  const [keptImageUrls, setKeptImageUrls] = useState([])
+  const [keptImageBlobs, setKeptImageBlobs] = useState([])
+  const [newImageFiles, setNewImageFiles] = useState([])
+  const [imageError, setImageError] = useState('')
+
+  const [keptVideoBlobs, setKeptVideoBlobs] = useState([])
+  const [newVideoFiles, setNewVideoFiles] = useState([])
   const [videoError, setVideoError] = useState('')
+
   const [initialized, setInitialized] = useState(!isEdit)
 
   useEffect(() => {
@@ -42,8 +54,11 @@ export default function AdminProductForm() {
     if (isEdit && existing && !initialized) {
       setName(existing.name)
       setDescription(existing.description)
-      setColorsText((existing.colors || []).join(', '))
       setSizeGuide(existing.sizeGuide || '')
+      setColors(existing.colors || [])
+      setKeptImageUrls(existing.images || [])
+      setKeptImageBlobs(existing.imageBlobs || [])
+      setKeptVideoBlobs(existing.videoBlobs || [])
       if (availableCategories.includes(existing.category)) {
         setCategory(existing.category)
       } else {
@@ -54,45 +69,78 @@ export default function AdminProductForm() {
     }
   }, [isEdit, existing, initialized, availableCategories])
 
-  const newImagePreview = useObjectUrl(imageFile)
-  const existingImagePreview = useObjectUrl(existing?.imageBlob)
-  const newVideoPreview = useObjectUrl(videoFile)
-  const existingVideoPreview = useObjectUrl(existing?.videoBlob)
+  const keptImagePreviewUrls = useObjectUrls(keptImageBlobs)
+  const newImagePreviewUrls = useObjectUrls(newImageFiles)
+  const keptVideoPreviewUrls = useObjectUrls(keptVideoBlobs)
+  const newVideoPreviewUrls = useObjectUrls(newVideoFiles)
 
-  const imagePreviewSrc =
-    newImagePreview || existingImagePreview || (existing && existing.image) || null
-  const videoPreviewSrc = newVideoPreview || existingVideoPreview || null
+  const totalImages = keptImageUrls.length + keptImageBlobs.length + newImageFiles.length
+  const totalVideos = keptVideoBlobs.length + newVideoFiles.length
 
-  function handleVideoChange(e) {
-    const file = e.target.files[0]
-    if (!file) return
-    if (file.size > MAX_VIDEO_BYTES) {
-      setVideoError('Video is too large — please keep it under 50MB.')
-      setVideoFile(null)
+  function handleImageFilesChange(e) {
+    const files = Array.from(e.target.files || [])
+    const remaining = MAX_IMAGES - totalImages
+    if (files.length > remaining) {
+      setImageError(`You can add up to ${MAX_IMAGES} photos total — only ${remaining} more allowed.`)
+    } else {
+      setImageError('')
+    }
+    setNewImageFiles((prev) => [...prev, ...files.slice(0, remaining)])
+    e.target.value = ''
+  }
+
+  function handleVideoFilesChange(e) {
+    const files = Array.from(e.target.files || [])
+    const tooBig = files.find((f) => f.size > MAX_VIDEO_BYTES)
+    if (tooBig) {
+      setVideoError('Each video must be under 50MB.')
+      e.target.value = ''
       return
     }
-    setVideoError('')
-    setVideoFile(file)
+    const remaining = MAX_VIDEOS - totalVideos
+    if (files.length > remaining) {
+      setVideoError(`You can add up to ${MAX_VIDEOS} videos total — only ${remaining} more allowed.`)
+    } else {
+      setVideoError('')
+    }
+    setNewVideoFiles((prev) => [...prev, ...files.slice(0, remaining)])
+    e.target.value = ''
+  }
+
+  function handleAddColor() {
+    const name = colorNameInput.trim()
+    if (!name) return
+    setColors((prev) => [...prev, { name, hex: colorHexInput }])
+    setColorNameInput('')
+    setColorHexInput(DEFAULT_COLOR_HEX)
+  }
+
+  function handleRemoveColor(index) {
+    setColors((prev) => prev.filter((_, i) => i !== index))
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (totalImages === 0) {
+      window.alert('Please add at least one product photo.')
+      return
+    }
     const finalCategory = isNewCategory ? customCategory.trim() : category
-    const colors = colorsText
-      .split(',')
-      .map((c) => c.trim())
-      .filter(Boolean)
-    const payload = { name, category: finalCategory, description, colors, sizeGuide }
-    if (imageFile) payload.imageBlob = imageFile
-    if (videoFile) payload.videoBlob = videoFile
+    const payload = {
+      name,
+      category: finalCategory,
+      description,
+      sizeGuide,
+      colors,
+      images: keptImageUrls,
+      imageBlobs: [...keptImageBlobs, ...newImageFiles],
+      videos: existing?.videos || [],
+      videoBlobs: [...keptVideoBlobs, ...newVideoFiles],
+    }
 
     if (isEdit) {
       await updateProduct(id, payload)
     } else {
-      if (!imageFile) {
-        window.alert('Please upload a product photo.')
-        return
-      }
       await addProduct(payload)
     }
     navigate('/admin/products')
@@ -156,13 +204,38 @@ export default function AdminProductForm() {
         </label>
 
         <label>
-          Colors (comma-separated, optional)
-          <input
-            value={colorsText}
-            onChange={(e) => setColorsText(e.target.value)}
-            placeholder="e.g. Red, Ivory, Dusty Rose"
-          />
+          Colors (optional)
         </label>
+        {colors.length > 0 && (
+          <div className="admin-color-list">
+            {colors.map((c, i) => (
+              <span key={`${c.name}-${i}`} className="admin-color-chip">
+                <span className="admin-color-swatch" style={{ background: c.hex }} />
+                {c.name}
+                <button type="button" onClick={() => handleRemoveColor(i)} aria-label={`Remove ${c.name}`}>
+                  &times;
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="admin-color-add-row">
+          <input
+            type="text"
+            placeholder="Color name (e.g. Blush Pink)"
+            value={colorNameInput}
+            onChange={(e) => setColorNameInput(e.target.value)}
+          />
+          <input
+            type="color"
+            value={colorHexInput}
+            onChange={(e) => setColorHexInput(e.target.value)}
+            className="admin-color-picker"
+          />
+          <button type="button" className="btn btn-outline btn-sm" onClick={handleAddColor}>
+            + Add Color
+          </button>
+        </div>
 
         <label>
           Size Guide (optional)
@@ -175,17 +248,92 @@ export default function AdminProductForm() {
         </label>
 
         <label>
-          Product Photo
-          <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0] || null)} />
+          Product Photos ({totalImages}/{MAX_IMAGES})
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleImageFilesChange}
+            disabled={totalImages >= MAX_IMAGES}
+          />
         </label>
-        {imagePreviewSrc && <img src={imagePreviewSrc} alt="Preview" className="admin-image-preview" />}
+        {imageError && <p className="admin-error">{imageError}</p>}
+        <div className="admin-media-grid">
+          {keptImageUrls.map((url, i) => (
+            <div key={`kept-url-${i}`} className="admin-media-thumb">
+              <img src={url} alt="" />
+              <button
+                type="button"
+                className="admin-media-remove"
+                onClick={() => setKeptImageUrls((prev) => prev.filter((_, idx) => idx !== i))}
+              >
+                &times;
+              </button>
+            </div>
+          ))}
+          {keptImageBlobs.map((blob, i) => (
+            <div key={`kept-blob-${i}`} className="admin-media-thumb">
+              <img src={keptImagePreviewUrls[i]} alt="" />
+              <button
+                type="button"
+                className="admin-media-remove"
+                onClick={() => setKeptImageBlobs((prev) => prev.filter((_, idx) => idx !== i))}
+              >
+                &times;
+              </button>
+            </div>
+          ))}
+          {newImageFiles.map((file, i) => (
+            <div key={`new-img-${i}`} className="admin-media-thumb">
+              <img src={newImagePreviewUrls[i]} alt="" />
+              <button
+                type="button"
+                className="admin-media-remove"
+                onClick={() => setNewImageFiles((prev) => prev.filter((_, idx) => idx !== i))}
+              >
+                &times;
+              </button>
+            </div>
+          ))}
+        </div>
 
         <label>
-          Product Video (optional, max 50MB)
-          <input type="file" accept="video/*" onChange={handleVideoChange} />
+          Product Videos ({totalVideos}/{MAX_VIDEOS}, max 50MB each)
+          <input
+            type="file"
+            accept="video/*"
+            multiple
+            onChange={handleVideoFilesChange}
+            disabled={totalVideos >= MAX_VIDEOS}
+          />
         </label>
         {videoError && <p className="admin-error">{videoError}</p>}
-        {videoPreviewSrc && <video src={videoPreviewSrc} controls className="admin-video-preview" />}
+        <div className="admin-media-grid">
+          {keptVideoBlobs.map((blob, i) => (
+            <div key={`kept-video-${i}`} className="admin-media-thumb admin-media-thumb-video">
+              <video src={keptVideoPreviewUrls[i]} controls />
+              <button
+                type="button"
+                className="admin-media-remove"
+                onClick={() => setKeptVideoBlobs((prev) => prev.filter((_, idx) => idx !== i))}
+              >
+                &times;
+              </button>
+            </div>
+          ))}
+          {newVideoFiles.map((file, i) => (
+            <div key={`new-video-${i}`} className="admin-media-thumb admin-media-thumb-video">
+              <video src={newVideoPreviewUrls[i]} controls />
+              <button
+                type="button"
+                className="admin-media-remove"
+                onClick={() => setNewVideoFiles((prev) => prev.filter((_, idx) => idx !== i))}
+              >
+                &times;
+              </button>
+            </div>
+          ))}
+        </div>
 
         <div className="admin-form-actions">
           <button type="submit" className="btn btn-primary">Save</button>

@@ -6,8 +6,8 @@ import { useObjectUrl } from '../../hooks/useObjectUrl'
 import './Admin.css'
 
 function AdminProductThumb({ product }) {
-  const blobUrl = useObjectUrl(product.imageBlob)
-  const src = product.imageBlob ? blobUrl : product.image
+  const firstBlobUrl = useObjectUrl(product.imageBlobs?.[0])
+  const src = product.images?.[0] || firstBlobUrl || null
   return <img src={src} alt={product.name} className="admin-product-thumb" />
 }
 
