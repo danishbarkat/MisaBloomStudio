@@ -1,0 +1,65 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  background: rgba(251, 246, 238, 0.92);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  border-bottom: 1px solid rgba(107, 79, 59, 0.1);
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  gap: 24px;
+}
+
+.site-logo img {
+  height: 56px;
+  width: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.site-nav {
+  display: flex;
+  gap: 28px;
+  font-weight: 500;
+}
+
+.site-nav a {
+  color: var(--color-brown);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav a.active {
+  border-bottom-color: var(--color-rose);
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.insta-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-brown);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-brown);
+}
+
+.btn-sm { padding: 8px 18px; font-size: 0.85rem; }
+
+@media (max-width: 720px) {
+  .site-nav { display: none; }
+}
