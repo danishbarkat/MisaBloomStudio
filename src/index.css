@@ -103,6 +103,11 @@ img { max-width: 100%; display: block; }
 
 .btn:hover::after { transform: translateX(100%); }
 
+.btn-no-shine::before,
+.btn-no-shine::after {
+  display: none;
+}
+
 .btn-primary {
   background: linear-gradient(135deg, var(--color-rose), var(--color-rose-dark));
   color: #fff;
