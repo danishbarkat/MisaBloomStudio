@@ -11,7 +11,9 @@ export default function Header() {
     <header className="site-header">
       <div className="container site-header-inner">
         <NavLink to="/" className="site-logo" onClick={() => setMenuOpen(false)}>
-          <img src="/logo Misa.jpeg" alt="MisaBloom Studio" />
+          <span className="site-logo-ring">
+            <img src="/logo Misa.jpeg" alt="MisaBloom Studio" />
+          </span>
         </NavLink>
         <nav className={`site-nav ${menuOpen ? 'open' : ''}`}>
           <NavLink to="/" end onClick={() => setMenuOpen(false)}>Home</NavLink>
