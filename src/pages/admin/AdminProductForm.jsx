@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import AdminLayout from '../../components/AdminLayout'
 import { useProducts } from '../../hooks/useProducts'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
+import StarRating from '../../components/StarRating'
 import './Admin.css'
 
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024
@@ -28,6 +29,8 @@ export default function AdminProductForm() {
   const [isNewCategory, setIsNewCategory] = useState(false)
   const [customCategory, setCustomCategory] = useState('')
   const [description, setDescription] = useState('')
+  const [rating, setRating] = useState(0)
+  const [reviewCount, setReviewCount] = useState(0)
   const [sizeGuide, setSizeGuide] = useState('')
   const [colors, setColors] = useState([])
   const [colorNameInput, setColorNameInput] = useState('')
@@ -54,6 +57,8 @@ export default function AdminProductForm() {
     if (isEdit && existing && !initialized) {
       setName(existing.name)
       setDescription(existing.description)
+      setRating(existing.rating || 0)
+      setReviewCount(existing.reviewCount || 0)
       setSizeGuide(existing.sizeGuide || '')
       setColors(existing.colors || [])
       setKeptImageUrls(existing.images || [])
@@ -130,6 +135,8 @@ export default function AdminProductForm() {
       name,
       category: finalCategory,
       description,
+      rating: Number(rating) || 0,
+      reviewCount: Number(reviewCount) || 0,
       sizeGuide,
       colors,
       images: keptImageUrls,
@@ -201,6 +208,33 @@ export default function AdminProductForm() {
             onChange={(e) => setDescription(e.target.value)}
             required
           />
+        </label>
+
+        <label>
+          Rating (optional, 0&ndash;5)
+          <div className="admin-rating-row">
+            <input
+              type="number"
+              min="0"
+              max="5"
+              step="0.5"
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+              className="admin-rating-input"
+            />
+            <span>out of 5</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={reviewCount}
+              onChange={(e) => setReviewCount(e.target.value)}
+              className="admin-rating-input"
+              placeholder="0"
+            />
+            <span>review count</span>
+            {rating > 0 && <StarRating rating={Number(rating)} reviewCount={Number(reviewCount)} />}
+          </div>
         </label>
 
         <label>

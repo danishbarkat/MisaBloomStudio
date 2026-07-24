@@ -1,0 +1,32 @@
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star-rating-star {
+  position: relative;
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.star-rating-empty {
+  color: rgba(107, 79, 59, 0.22);
+}
+
+.star-rating-filled {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-gold);
+}
+
+.star-rating-count {
+  margin-left: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-brown);
+}

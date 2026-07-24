@@ -29,6 +29,8 @@ export function normalizeProduct(product) {
       typeof c === 'string' ? { name: c, hex: DEFAULT_COLOR_HEX } : c
     ),
     sizeGuide: product.sizeGuide || '',
+    rating: product.rating || 0,
+    reviewCount: product.reviewCount || 0,
   }
 }
 

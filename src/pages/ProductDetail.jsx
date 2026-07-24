@@ -6,6 +6,7 @@ import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 import { categoryLabels, formatCategoryLabel } from '../data/products'
 import WhatsAppButton from '../components/WhatsAppButton'
 import ProductCard from '../components/ProductCard'
+import StarRating from '../components/StarRating'
 import Reveal from '../components/Reveal'
 import SectionDivider from '../components/SectionDivider'
 import './ProductDetail.css'
@@ -79,6 +80,7 @@ export default function ProductDetail() {
 
         <div className="product-detail-info">
           <h1>{product.name}</h1>
+          <StarRating rating={product.rating} reviewCount={product.reviewCount} className="product-detail-rating" />
           <p className="product-detail-description">{product.description}</p>
 
           {colors.length > 0 && (

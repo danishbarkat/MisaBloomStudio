@@ -212,6 +212,20 @@
   background: #b3261e;
 }
 
+.admin-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--color-brown);
+}
+
+.admin-rating-input {
+  width: 64px;
+}
+
 .admin-color-list {
   display: flex;
   flex-wrap: wrap;
