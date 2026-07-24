@@ -22,12 +22,12 @@ export default function Header() {
           <NavLink to="/contact" onClick={() => setMenuOpen(false)}>Contact</NavLink>
         </nav>
         <div className="site-header-actions">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="insta-icon">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="insta-icon glass-icon">
             IG
           </a>
           <WhatsAppButton label="WhatsApp Us" className="btn btn-whatsapp btn-sm" />
           <button
-            className="nav-toggle"
+            className="nav-toggle glass-icon"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
