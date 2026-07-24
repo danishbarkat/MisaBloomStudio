@@ -61,3 +61,10 @@ export function filterProductsByCategory(list, category) {
   if (category === 'all') return list
   return list.filter((p) => p.category === category)
 }
+
+export const categoryLabels = {
+  bouquets: 'Bouquet',
+  bags: 'Bag',
+  'quran-covers': 'Quran Cover',
+  gajra: 'Gajra',
+}

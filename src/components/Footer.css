@@ -1,35 +1,61 @@
 .site-footer {
+  position: relative;
   background: var(--color-brown-dark);
   color: var(--color-bg);
-  padding: 56px 0 32px;
+  padding: 64px 0 32px;
   text-align: center;
+  overflow: hidden;
+}
+
+.site-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-rose), var(--color-gold), var(--color-rose));
+}
+
+.footer-logo-ring {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3), 0 0 0 1.5px var(--color-gold);
+  margin-bottom: 18px;
 }
 
 .footer-logo {
-  height: 64px;
-  width: 64px;
+  height: 68px;
+  width: 68px;
   border-radius: 50%;
   object-fit: cover;
-  margin: 0 auto 16px;
+  display: block;
 }
 
 .footer-tagline {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  margin-bottom: 20px;
+  font-size: 1.3rem;
+  margin-bottom: 22px;
+  color: #fff;
 }
 
 .footer-links {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 14px;
   margin-bottom: 24px;
   font-weight: 500;
+  flex-wrap: wrap;
 }
 
+.footer-links a { transition: color 0.2s ease; }
 .footer-links a:hover { color: var(--color-rose); }
+.footer-dot { opacity: 0.4; }
 
 .footer-copy {
   font-size: 0.8rem;
-  opacity: 0.7;
+  opacity: 0.65;
 }
