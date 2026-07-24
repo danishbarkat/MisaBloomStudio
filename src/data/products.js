@@ -68,3 +68,10 @@ export const categoryLabels = {
   'quran-covers': 'Quran Cover',
   gajra: 'Gajra',
 }
+
+export function formatCategoryLabel(key) {
+  return key
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
