@@ -4,8 +4,8 @@ import { useObjectUrl } from '../hooks/useObjectUrl'
 import './ProductCard.css'
 
 export default function ProductCard({ product }) {
-  const blobUrl = useObjectUrl(product.imageBlob)
-  const src = product.imageBlob ? blobUrl : product.image
+  const firstBlobUrl = useObjectUrl(product.imageBlobs?.[0])
+  const src = product.images?.[0] || firstBlobUrl || null
   const badgeLabel = categoryLabels[product.category] || formatCategoryLabel(product.category)
 
   return (

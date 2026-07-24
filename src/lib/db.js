@@ -16,11 +16,27 @@ export const defaultSiteContent = {
   footerTagline: 'Blooming beauty, one stitch at a time.',
 }
 
+const DEFAULT_COLOR_HEX = '#c97b84'
+
+export function normalizeProduct(product) {
+  return {
+    ...product,
+    images: product.images || (product.image ? [product.image] : []),
+    imageBlobs: product.imageBlobs || (product.imageBlob ? [product.imageBlob] : []),
+    videos: product.videos || (product.video ? [product.video] : []),
+    videoBlobs: product.videoBlobs || (product.videoBlob ? [product.videoBlob] : []),
+    colors: (product.colors || []).map((c) =>
+      typeof c === 'string' ? { name: c, hex: DEFAULT_COLOR_HEX } : c
+    ),
+    sizeGuide: product.sizeGuide || '',
+  }
+}
+
 export async function loadProducts() {
   const stored = await get(PRODUCTS_KEY)
-  if (stored && stored.length) return stored
+  if (stored && stored.length) return stored.map(normalizeProduct)
   await set(PRODUCTS_KEY, seedProducts)
-  return seedProducts
+  return seedProducts.map(normalizeProduct)
 }
 
 export async function saveProducts(list) {
