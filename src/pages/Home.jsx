@@ -165,7 +165,7 @@ export default function Home() {
                 <span className="spotlight-badge">Fan Favourite</span>
                 <h2>A Bouquet That Never Fades.</h2>
                 <p>Hand-crocheted rose bouquets, wrapped and ribboned — a gift that lasts far longer than fresh flowers.</p>
-                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary btn-no-shine">
+                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary">
                   View Details
                 </Link>
               </div>
