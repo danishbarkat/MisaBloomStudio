@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { products, filterProductsByCategory } from './products'
+import { products, filterProductsByCategory, formatCategoryLabel } from './products'
 
 describe('filterProductsByCategory', () => {
   it('returns all products when category is "all"', () => {
@@ -14,5 +14,15 @@ describe('filterProductsByCategory', () => {
 
   it('returns an empty array for a category with no matches', () => {
     expect(filterProductsByCategory(products, 'nonexistent')).toEqual([])
+  })
+})
+
+describe('formatCategoryLabel', () => {
+  it('title-cases a kebab-case category key', () => {
+    expect(formatCategoryLabel('quran-covers')).toBe('Quran Covers')
+  })
+
+  it('capitalizes a single-word category key', () => {
+    expect(formatCategoryLabel('bags')).toBe('Bags')
   })
 })
