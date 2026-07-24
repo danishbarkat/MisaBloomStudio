@@ -17,26 +17,115 @@ const categories = [
 
 const featuredIds = ['rose-bouquet', 'red-rose-bag', 'khizra-quran-cover', 'gajra']
 
+const icons = {
+  heart: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M12 20s-7-4.35-9.5-8.5C1 8 2.5 4.5 6 4.5c2 0 3.5 1.2 4 2.5.5-1.3 2-2.5 4-2.5 3.5 0 5 3.5 3.5 7C19 15.65 12 20 12 20z" />
+    </svg>
+  ),
+  calendar: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 9h18M8 3v4M16 3v4" />
+    </svg>
+  ),
+  palette: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1-2s-.5-2 1-2h1a4 4 0 0 0 4-4 8 8 0 0 0-7-10z" />
+      <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="10" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  chat: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 8.9 8.9 0 0 1-3.5-.7L3 20l1-5.5A8.4 8.4 0 1 1 21 11.5z" />
+    </svg>
+  ),
+  truck: (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="1" y="7" width="13" height="10" rx="1.5" />
+      <path d="M14 10h4l4 3.5V17h-8z" />
+      <circle cx="6" cy="19" r="1.6" />
+      <circle cx="17.5" cy="19" r="1.6" />
+    </svg>
+  ),
+}
+
+const trustItems = [
+  { icon: 'heart', label: 'Handmade Quality' },
+  { icon: 'calendar', label: 'Made to Order' },
+  { icon: 'palette', label: 'Custom Colors' },
+  { icon: 'chat', label: 'WhatsApp Support' },
+]
+
+const whyChooseItems = [
+  { icon: 'heart', title: 'Handmade with Care', text: 'Every piece is crocheted by hand — never mass-produced.' },
+  { icon: 'calendar', title: 'Made to Order', text: 'Colors and sizes made just for you, every time.' },
+  { icon: 'chat', title: 'Easy WhatsApp Ordering', text: 'Chat, confirm, done — no complicated checkout.' },
+  { icon: 'truck', title: 'Delivered With Care', text: 'Carefully packed and delivered safely to your door.' },
+]
+
 export default function Home() {
   const { products } = useProducts()
   const { content } = useSiteContent()
   const featured = featuredIds.map((id) => products.find((p) => p.id === id)).filter(Boolean)
   const displayFeatured = featured.length ? featured : products.slice(0, 4)
 
+  const categoryCounts = products.reduce((acc, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1
+    return acc
+  }, {})
+
+  const spotlight = products.find((p) => p.id === 'rose-bouquet') || products[0]
+
   return (
     <div className="home">
-      <section className="hero" style={{ backgroundImage: "url('/bouquet flower.jpeg')" }}>
-        <div className="hero-overlay" />
-        <div className="container hero-content">
-          <span className="hero-eyebrow">✿ Handmade in Pakistan ✿</span>
-          <h1>{content.heroTitle}</h1>
-          <p>{content.heroSubtitle}</p>
-          <div className="hero-actions">
-            <Link to="/shop" className="btn btn-primary">Explore Shop</Link>
-            <WhatsAppButton label="Chat on WhatsApp" />
+      <section className="hero-split">
+        <div className="container hero-split-inner">
+          <Reveal className="hero-split-text">
+            <span className="hero-eyebrow">✿ Handmade in Pakistan ✿</span>
+            <h1>{content.heroTitle}</h1>
+            <p>{content.heroSubtitle}</p>
+            <div className="hero-actions">
+              <Link to="/shop" className="btn btn-primary">Explore Shop</Link>
+              <WhatsAppButton label="Chat on WhatsApp" />
+            </div>
+            <div className="hero-trust-row">
+              {trustItems.map((item) => (
+                <div key={item.label} className="hero-trust-item">
+                  <span className="hero-trust-icon">{icons[item.icon]}</span>
+                  {item.label}
+                </div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal className="hero-split-media" delay={120}>
+            <div className="hero-split-blob" aria-hidden="true" />
+            <img src="/bouquet flower.jpeg" alt="Handmade crochet rose bouquet" />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="stats-bar">
+        <div className="container stats-bar-inner">
+          <div className="stat-item">
+            <span className="stat-number">100%</span>
+            <span className="stat-label">Handmade With Love</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">4+</span>
+            <span className="stat-label">Product Categories</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">1-on-1</span>
+            <span className="stat-label">Custom Orders</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-number">Fast</span>
+            <span className="stat-label">WhatsApp Response</span>
           </div>
         </div>
-        <div className="hero-scroll" aria-hidden="true" />
       </section>
 
       <section className="section">
@@ -53,7 +142,11 @@ export default function Home() {
                 <Link to={`/shop?category=${cat.key}`} className="category-card">
                   <img src={cat.image} alt={cat.label} />
                   <span className="category-card-overlay" />
+                  <span className="category-card-count">
+                    {categoryCounts[cat.key] || 0} Design{(categoryCounts[cat.key] || 0) === 1 ? '' : 's'}
+                  </span>
                   <span className="category-card-label">{cat.label}</span>
+                  <span className="category-card-arrow" aria-hidden="true">&rarr;</span>
                 </Link>
               </Reveal>
             ))}
@@ -61,7 +154,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-alt">
+      {spotlight && (
+        <section className="section section-alt">
+          <div className="container">
+            <Reveal className="spotlight-banner">
+              <div className="spotlight-media">
+                <img
+                  src={spotlight.images?.[0] || spotlight.image}
+                  alt={spotlight.name}
+                />
+              </div>
+              <div className="spotlight-info">
+                <span className="spotlight-badge">Fan Favourite</span>
+                <h2>A Bouquet That Never Fades.</h2>
+                <p>Hand-crocheted rose bouquets, wrapped and ribboned — a gift that lasts far longer than fresh flowers.</p>
+                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary">
+                  View Details
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      <section className="section">
         <div className="container">
           <Reveal>
             <span className="eyebrow">Fan Favourites</span>
@@ -73,6 +189,25 @@ export default function Home() {
             {displayFeatured.map((p, i) => (
               <Reveal key={p.id} delay={i * 80}>
                 <ProductCard product={p} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt">
+        <div className="container">
+          <Reveal>
+            <span className="eyebrow">Why MisaBloom</span>
+            <h2 className="section-title">Why Choose Us</h2>
+            <SectionDivider />
+          </Reveal>
+          <div className="why-choose-grid">
+            {whyChooseItems.map((item, i) => (
+              <Reveal key={item.title} delay={i * 80} className="why-choose-card">
+                <span className="why-choose-icon">{icons[item.icon]}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
               </Reveal>
             ))}
           </div>
@@ -98,6 +233,16 @@ export default function Home() {
               Follow @misa.bloomstudio
             </a>
           </div>
+        </div>
+      </section>
+
+      <section className="section cta-banner">
+        <div className="container cta-banner-inner">
+          <Reveal>
+            <h2>Ready to Order Something Beautiful?</h2>
+            <p>Message us on WhatsApp — tell us the colors, sizes, and design you have in mind.</p>
+            <WhatsAppButton label="Chat on WhatsApp" className="btn btn-whatsapp cta-banner-btn" />
+          </Reveal>
         </div>
       </section>
     </div>
