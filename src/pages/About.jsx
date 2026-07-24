@@ -1,22 +1,19 @@
 import WhatsAppButton from '../components/WhatsAppButton'
 import Reveal from '../components/Reveal'
 import SectionDivider from '../components/SectionDivider'
+import { useSiteContent } from '../hooks/useSiteContent'
 import './About.css'
 
 export default function About() {
+  const { content } = useSiteContent()
   return (
     <div className="about-page">
       <section className="section container about-hero">
         <Reveal>
           <span className="eyebrow">Our Story</span>
-          <h1>Handmade with love, stitch by stitch.</h1>
+          <h1>{content.aboutTitle}</h1>
           <SectionDivider />
-          <p>
-            MisaBloom Studio is a home-based crochet studio creating one-of-a-kind bouquets, bags,
-            gajra and Quran covers. Every piece starts as a single strand of yarn and is shaped by
-            hand into something meant to be kept, gifted, and loved for years — no two pieces are
-            ever quite the same.
-          </p>
+          <p>{content.aboutBody}</p>
         </Reveal>
       </section>
 

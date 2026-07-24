@@ -1,6 +1,7 @@
 import { WHATSAPP_URL, INSTAGRAM_URL } from '../data/constants'
 import Reveal from '../components/Reveal'
 import SectionDivider from '../components/SectionDivider'
+import { useSiteContent } from '../hooks/useSiteContent'
 import './Contact.css'
 
 const steps = [
@@ -10,13 +11,14 @@ const steps = [
 ]
 
 export default function Contact() {
+  const { content } = useSiteContent()
   return (
     <div className="contact-page container section">
       <Reveal>
         <span className="eyebrow">Get In Touch</span>
-        <h1 className="section-title">Let's Create Something Beautiful</h1>
+        <h1 className="section-title">{content.contactTitle}</h1>
         <SectionDivider />
-        <p className="section-subtitle">Reach out — we typically reply within a few hours.</p>
+        <p className="section-subtitle">{content.contactSubtitle}</p>
       </Reveal>
 
       <div className="contact-cards">

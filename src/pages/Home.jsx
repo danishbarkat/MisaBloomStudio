@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { products } from '../data/products'
 import ProductCard from '../components/ProductCard'
 import WhatsAppButton from '../components/WhatsAppButton'
 import Reveal from '../components/Reveal'
 import SectionDivider from '../components/SectionDivider'
+import { useProducts } from '../hooks/useProducts'
+import { useSiteContent } from '../hooks/useSiteContent'
 import { INSTAGRAM_URL } from '../data/constants'
 import './Home.css'
 
@@ -14,19 +15,22 @@ const categories = [
   { key: 'gajra', label: 'Gajra', image: '/Gajray.png' },
 ]
 
-const featured = products.filter((p) =>
-  ['rose-bouquet', 'red-rose-bag', 'khizra-quran-cover', 'gajra'].includes(p.id)
-)
+const featuredIds = ['rose-bouquet', 'red-rose-bag', 'khizra-quran-cover', 'gajra']
 
 export default function Home() {
+  const { products } = useProducts()
+  const { content } = useSiteContent()
+  const featured = featuredIds.map((id) => products.find((p) => p.id === id)).filter(Boolean)
+  const displayFeatured = featured.length ? featured : products.slice(0, 4)
+
   return (
     <div className="home">
       <section className="hero" style={{ backgroundImage: "url('/bouquet flower.jpeg')" }}>
         <div className="hero-overlay" />
         <div className="container hero-content">
           <span className="hero-eyebrow">✿ Handmade in Pakistan ✿</span>
-          <h1>Blooming beauty, one stitch at a time.</h1>
-          <p>Handmade crochet bouquets, bags, gajra and Quran covers — made with love in every stitch.</p>
+          <h1>{content.heroTitle}</h1>
+          <p>{content.heroSubtitle}</p>
           <div className="hero-actions">
             <Link to="/shop" className="btn btn-primary">Explore Shop</Link>
             <WhatsAppButton label="Chat on WhatsApp" />
@@ -66,7 +70,7 @@ export default function Home() {
             <p className="section-subtitle">A few favourites from the studio.</p>
           </Reveal>
           <div className="product-grid">
-            {featured.map((p, i) => (
+            {displayFeatured.map((p, i) => (
               <Reveal key={p.id} delay={i * 80}>
                 <ProductCard product={p} />
               </Reveal>
