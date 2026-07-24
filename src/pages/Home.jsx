@@ -163,12 +163,29 @@ export default function Home() {
                   src={spotlight.images?.[0] || spotlight.image}
                   alt={spotlight.name}
                 />
+                <svg className="spotlight-yarn-deco" viewBox="0 0 120 120" width="88" height="88" aria-hidden="true">
+                  <path
+                    d="M6 46 Q 26 10, 54 28 T 100 16"
+                    fill="none"
+                    stroke="var(--color-gold)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="88" cy="86" r="20" fill="none" stroke="var(--color-rose)" strokeWidth="3" />
+                  <circle cx="88" cy="86" r="13" fill="none" stroke="var(--color-rose-dark)" strokeWidth="2" />
+                  <path
+                    d="M76 74 Q88 86 100 74 M74 92 Q88 88 102 96 M78 100 Q88 84 98 78"
+                    fill="none"
+                    stroke="var(--color-rose)"
+                    strokeWidth="1.6"
+                  />
+                </svg>
               </div>
               <div className="spotlight-info">
                 <span className="spotlight-badge">Fan Favourite</span>
                 <h2>A Bouquet That Never Fades.</h2>
                 <p>Hand-crocheted rose bouquets, wrapped and ribboned — a gift that lasts far longer than fresh flowers.</p>
-                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary">
+                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary btn-no-shine">
                   View Details
                 </Link>
               </div>
