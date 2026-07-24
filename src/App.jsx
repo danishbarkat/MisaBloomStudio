@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
+import ScrollToTop from './components/ScrollToTop'
 import RequireAdminAuth from './components/RequireAdminAuth'
 import Home from './pages/Home'
 import Shop from './pages/Shop'
@@ -20,6 +21,7 @@ export default function App() {
 
   return (
     <>
+      <ScrollToTop />
       {!isAdminRoute && <Header />}
       <main>
         <Routes>
