@@ -1,6 +1,6 @@
+import { Link } from 'react-router-dom'
 import { categoryLabels, formatCategoryLabel } from '../data/products'
 import { useObjectUrl } from '../hooks/useObjectUrl'
-import WhatsAppButton from './WhatsAppButton'
 import './ProductCard.css'
 
 export default function ProductCard({ product }) {
@@ -17,7 +17,9 @@ export default function ProductCard({ product }) {
       <div className="product-card-body">
         <h3>{product.name}</h3>
         <p>{product.description}</p>
-        <WhatsAppButton label="Order via WhatsApp" className="btn btn-whatsapp btn-sm product-card-btn" />
+        <Link to={`/shop/${product.id}`} className="btn btn-primary product-card-btn">
+          View Details
+        </Link>
       </div>
     </div>
   )
