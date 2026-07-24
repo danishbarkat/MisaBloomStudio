@@ -159,10 +159,7 @@ export default function Home() {
           <div className="container">
             <Reveal className="spotlight-banner">
               <div className="spotlight-media">
-                <img
-                  src={spotlight.images?.[0] || spotlight.image}
-                  alt={spotlight.name}
-                />
+                <img src="/banner.png" alt="Handmade crochet yarn, hooks, and a work-in-progress crochet rose" />
               </div>
               <div className="spotlight-info">
                 <span className="spotlight-badge">Fan Favourite</span>
