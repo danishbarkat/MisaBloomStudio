@@ -59,6 +59,39 @@
   border-color: var(--color-rose);
 }
 
+.admin-password-field {
+  position: relative;
+  display: flex;
+}
+
+.admin-password-field input {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.admin-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  color: var(--color-brown);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.admin-password-toggle:hover {
+  color: var(--color-rose-dark);
+  background: var(--color-bg-alt);
+}
+
 .admin-error {
   color: #b3261e;
   font-size: 0.85rem;
