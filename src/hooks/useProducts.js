@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { loadProducts, saveProducts } from '../lib/db'
+import { loadProducts, insertProduct, updateProductRow, deleteProductRow } from '../lib/db'
 
 export function useProducts() {
   const [products, setProducts] = useState([])
@@ -7,49 +7,37 @@ export function useProducts() {
 
   useEffect(() => {
     let active = true
-    loadProducts().then((list) => {
-      if (active) {
-        setProducts(list)
-        setLoading(false)
-      }
-    })
+    loadProducts()
+      .then((list) => {
+        if (active) setProducts(list)
+      })
+      .catch((err) => {
+        console.error('Failed to load products:', err)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
     return () => {
       active = false
     }
   }, [])
 
-  const addProduct = useCallback(
-    async (product) => {
-      const withId = {
-        ...product,
-        id: product.id || crypto.randomUUID(),
-        createdAt: Date.now(),
-      }
-      const next = [...products, withId]
-      setProducts(next)
-      await saveProducts(next)
-      return withId
-    },
-    [products]
-  )
+  const addProduct = useCallback(async (product) => {
+    const withId = { ...product, id: product.id || crypto.randomUUID() }
+    const saved = await insertProduct(withId)
+    setProducts((prev) => [...prev, saved])
+    return saved
+  }, [])
 
-  const updateProduct = useCallback(
-    async (id, updates) => {
-      const next = products.map((p) => (p.id === id ? { ...p, ...updates } : p))
-      setProducts(next)
-      await saveProducts(next)
-    },
-    [products]
-  )
+  const updateProduct = useCallback(async (id, updates) => {
+    const saved = await updateProductRow(id, updates)
+    setProducts((prev) => prev.map((p) => (p.id === id ? saved : p)))
+  }, [])
 
-  const deleteProduct = useCallback(
-    async (id) => {
-      const next = products.filter((p) => p.id !== id)
-      setProducts(next)
-      await saveProducts(next)
-    },
-    [products]
-  )
+  const deleteProduct = useCallback(async (id) => {
+    await deleteProductRow(id)
+    setProducts((prev) => prev.filter((p) => p.id !== id))
+  }, [])
 
   return { products, loading, addProduct, updateProduct, deleteProduct }
 }

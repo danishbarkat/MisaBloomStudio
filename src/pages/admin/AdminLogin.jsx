@@ -6,16 +6,21 @@ import './Admin.css'
 export default function AdminLogin() {
   const { login } = useAdminAuth()
   const navigate = useNavigate()
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    if (login(username, password)) {
-      navigate('/admin')
+    setSubmitting(true)
+    setError('')
+    const errorMessage = await login(email, password)
+    setSubmitting(false)
+    if (errorMessage) {
+      setError(errorMessage)
     } else {
-      setError('Incorrect username or password.')
+      navigate('/admin')
     }
   }
 
@@ -25,8 +30,13 @@ export default function AdminLogin() {
         <img src="/logo Misa.jpeg" alt="MisaBloom Studio" className="admin-auth-logo" />
         <h1>Admin Login</h1>
         <label>
-          Username
-          <input value={username} onChange={(e) => setUsername(e.target.value)} required />
+          Email
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label>
           Password
@@ -38,7 +48,9 @@ export default function AdminLogin() {
           />
         </label>
         {error && <p className="admin-error">{error}</p>}
-        <button type="submit" className="btn btn-primary">Log In</button>
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? 'Logging in…' : 'Log In'}
+        </button>
       </form>
     </div>
   )

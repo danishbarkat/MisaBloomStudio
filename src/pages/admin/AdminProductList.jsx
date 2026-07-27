@@ -2,12 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminLayout from '../../components/AdminLayout'
 import { useProducts } from '../../hooks/useProducts'
-import { useObjectUrl } from '../../hooks/useObjectUrl'
 import './Admin.css'
 
 function AdminProductThumb({ product }) {
-  const firstBlobUrl = useObjectUrl(product.imageBlobs?.[0])
-  const src = product.images?.[0] || firstBlobUrl || null
+  const src = product.images?.[0] || null
   return <img src={src} alt={product.name} className="admin-product-thumb" />
 }
 
