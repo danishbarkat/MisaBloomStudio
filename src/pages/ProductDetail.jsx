@@ -22,13 +22,17 @@ export default function ProductDetail() {
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [zooming, setZooming] = useState(false)
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 })
+  const [lens, setLens] = useState({ x: 0, y: 0, containerWidth: 1, containerHeight: 1 })
+
+  const LENS_SIZE = 160
 
   function handleImageMouseMove(e) {
     const rect = e.currentTarget.getBoundingClientRect()
-    const x = ((e.clientX - rect.left) / rect.width) * 100
-    const y = ((e.clientY - rect.top) / rect.height) * 100
-    setZoomPos({ x, y })
+    const relX = e.clientX - rect.left
+    const relY = e.clientY - rect.top
+    const x = Math.min(Math.max(relX - LENS_SIZE / 2, 0), rect.width - LENS_SIZE)
+    const y = Math.min(Math.max(relY - LENS_SIZE / 2, 0), rect.height - LENS_SIZE)
+    setLens({ x, y, containerWidth: rect.width, containerHeight: rect.height })
   }
 
   if (loading) {
@@ -43,6 +47,9 @@ export default function ProductDetail() {
   const activeImage = galleryImages[activeIndex] || galleryImages[0]
   const badgeLabel = categoryLabels[product.category] || formatCategoryLabel(product.category)
   const colors = product.colors || []
+
+  const zoomBgSize = `${(lens.containerWidth / LENS_SIZE) * 100}% ${(lens.containerHeight / LENS_SIZE) * 100}%`
+  const zoomBgPosition = `${(lens.x / Math.max(lens.containerWidth - LENS_SIZE, 1)) * 100}% ${(lens.y / Math.max(lens.containerHeight - LENS_SIZE, 1)) * 100}%`
 
   const relatedProducts = products
     .filter((p) => p.id !== product.id && p.category === product.category)
@@ -68,15 +75,25 @@ export default function ProductDetail() {
               onMouseMove={handleImageMouseMove}
             >
               <img src={activeImage} alt={product.name} className="product-detail-image" />
-              <div
-                className={`product-detail-zoom-overlay ${zooming ? 'active' : ''}`}
-                style={{
-                  backgroundImage: `url("${activeImage}")`,
-                  backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
-                }}
-                aria-hidden="true"
-              />
+              {zooming && (
+                <div
+                  className="product-detail-lens"
+                  style={{ left: lens.x, top: lens.y, width: LENS_SIZE, height: LENS_SIZE }}
+                  aria-hidden="true"
+                />
+              )}
             </div>
+          )}
+          {activeImage && zooming && (
+            <div
+              className="product-detail-zoom-panel"
+              style={{
+                backgroundImage: `url("${activeImage}")`,
+                backgroundSize: zoomBgSize,
+                backgroundPosition: zoomBgPosition,
+              }}
+              aria-hidden="true"
+            />
           )}
           {galleryImages.length > 1 && (
             <div className="product-detail-thumbs">
