@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom'
 import { categoryLabels, formatCategoryLabel } from '../data/products'
-import { useObjectUrl } from '../hooks/useObjectUrl'
 import StarRating from './StarRating'
 import './ProductCard.css'
 
 export default function ProductCard({ product }) {
-  const firstBlobUrl = useObjectUrl(product.imageBlobs?.[0])
-  const src = product.images?.[0] || firstBlobUrl || null
+  const src = product.images?.[0] || null
   const badgeLabel = categoryLabels[product.category] || formatCategoryLabel(product.category)
 
   return (

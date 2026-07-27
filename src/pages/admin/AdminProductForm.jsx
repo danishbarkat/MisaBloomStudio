@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import AdminLayout from '../../components/AdminLayout'
 import { useProducts } from '../../hooks/useProducts'
 import { useObjectUrls } from '../../hooks/useObjectUrls'
+import { uploadProductMedia } from '../../lib/db'
 import StarRating from '../../components/StarRating'
 import './Admin.css'
 
@@ -37,13 +38,15 @@ export default function AdminProductForm() {
   const [colorHexInput, setColorHexInput] = useState(DEFAULT_COLOR_HEX)
 
   const [keptImageUrls, setKeptImageUrls] = useState([])
-  const [keptImageBlobs, setKeptImageBlobs] = useState([])
   const [newImageFiles, setNewImageFiles] = useState([])
   const [imageError, setImageError] = useState('')
 
-  const [keptVideoBlobs, setKeptVideoBlobs] = useState([])
+  const [keptVideoUrls, setKeptVideoUrls] = useState([])
   const [newVideoFiles, setNewVideoFiles] = useState([])
   const [videoError, setVideoError] = useState('')
+
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const [initialized, setInitialized] = useState(!isEdit)
 
@@ -62,8 +65,7 @@ export default function AdminProductForm() {
       setSizeGuide(existing.sizeGuide || '')
       setColors(existing.colors || [])
       setKeptImageUrls(existing.images || [])
-      setKeptImageBlobs(existing.imageBlobs || [])
-      setKeptVideoBlobs(existing.videoBlobs || [])
+      setKeptVideoUrls(existing.videos || [])
       if (availableCategories.includes(existing.category)) {
         setCategory(existing.category)
       } else {
@@ -74,13 +76,11 @@ export default function AdminProductForm() {
     }
   }, [isEdit, existing, initialized, availableCategories])
 
-  const keptImagePreviewUrls = useObjectUrls(keptImageBlobs)
   const newImagePreviewUrls = useObjectUrls(newImageFiles)
-  const keptVideoPreviewUrls = useObjectUrls(keptVideoBlobs)
   const newVideoPreviewUrls = useObjectUrls(newVideoFiles)
 
-  const totalImages = keptImageUrls.length + keptImageBlobs.length + newImageFiles.length
-  const totalVideos = keptVideoBlobs.length + newVideoFiles.length
+  const totalImages = keptImageUrls.length + newImageFiles.length
+  const totalVideos = keptVideoUrls.length + newVideoFiles.length
 
   function handleImageFilesChange(e) {
     const files = Array.from(e.target.files || [])
@@ -130,27 +130,42 @@ export default function AdminProductForm() {
       window.alert('Please add at least one product photo.')
       return
     }
-    const finalCategory = isNewCategory ? customCategory.trim() : category
-    const payload = {
-      name,
-      category: finalCategory,
-      description,
-      rating: Number(rating) || 0,
-      reviewCount: Number(reviewCount) || 0,
-      sizeGuide,
-      colors,
-      images: keptImageUrls,
-      imageBlobs: [...keptImageBlobs, ...newImageFiles],
-      videos: existing?.videos || [],
-      videoBlobs: [...keptVideoBlobs, ...newVideoFiles],
-    }
+    setSaving(true)
+    setSaveError('')
+    try {
+      const uploadedImageUrls = []
+      for (const file of newImageFiles) {
+        uploadedImageUrls.push(await uploadProductMedia(file))
+      }
+      const uploadedVideoUrls = []
+      for (const file of newVideoFiles) {
+        uploadedVideoUrls.push(await uploadProductMedia(file))
+      }
 
-    if (isEdit) {
-      await updateProduct(id, payload)
-    } else {
-      await addProduct(payload)
+      const finalCategory = isNewCategory ? customCategory.trim() : category
+      const payload = {
+        name,
+        category: finalCategory,
+        description,
+        rating: Number(rating) || 0,
+        reviewCount: Number(reviewCount) || 0,
+        sizeGuide,
+        colors,
+        images: [...keptImageUrls, ...uploadedImageUrls],
+        videos: [...keptVideoUrls, ...uploadedVideoUrls],
+      }
+
+      if (isEdit) {
+        await updateProduct(id, payload)
+      } else {
+        await addProduct(payload)
+      }
+      navigate('/admin/products')
+    } catch (err) {
+      console.error('Failed to save product:', err)
+      setSaveError(err.message || 'Something went wrong while saving. Please try again.')
+      setSaving(false)
     }
-    navigate('/admin/products')
   }
 
   if (isEdit && loading) {
@@ -305,18 +320,6 @@ export default function AdminProductForm() {
               </button>
             </div>
           ))}
-          {keptImageBlobs.map((blob, i) => (
-            <div key={`kept-blob-${i}`} className="admin-media-thumb">
-              <img src={keptImagePreviewUrls[i]} alt="" />
-              <button
-                type="button"
-                className="admin-media-remove"
-                onClick={() => setKeptImageBlobs((prev) => prev.filter((_, idx) => idx !== i))}
-              >
-                &times;
-              </button>
-            </div>
-          ))}
           {newImageFiles.map((file, i) => (
             <div key={`new-img-${i}`} className="admin-media-thumb">
               <img src={newImagePreviewUrls[i]} alt="" />
@@ -343,13 +346,13 @@ export default function AdminProductForm() {
         </label>
         {videoError && <p className="admin-error">{videoError}</p>}
         <div className="admin-media-grid">
-          {keptVideoBlobs.map((blob, i) => (
+          {keptVideoUrls.map((url, i) => (
             <div key={`kept-video-${i}`} className="admin-media-thumb admin-media-thumb-video">
-              <video src={keptVideoPreviewUrls[i]} controls />
+              <video src={url} controls />
               <button
                 type="button"
                 className="admin-media-remove"
-                onClick={() => setKeptVideoBlobs((prev) => prev.filter((_, idx) => idx !== i))}
+                onClick={() => setKeptVideoUrls((prev) => prev.filter((_, idx) => idx !== i))}
               >
                 &times;
               </button>
@@ -369,9 +372,17 @@ export default function AdminProductForm() {
           ))}
         </div>
 
+        {saveError && <p className="admin-error">{saveError}</p>}
         <div className="admin-form-actions">
-          <button type="submit" className="btn btn-primary">Save</button>
-          <button type="button" className="btn btn-outline" onClick={() => navigate('/admin/products')}>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => navigate('/admin/products')}
+            disabled={saving}
+          >
             Cancel
           </button>
         </div>

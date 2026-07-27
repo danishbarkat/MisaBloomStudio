@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { useProducts } from '../hooks/useProducts'
-import { useObjectUrls } from '../hooks/useObjectUrls'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 import { categoryLabels, formatCategoryLabel } from '../data/products'
 import WhatsAppButton from '../components/WhatsAppButton'
@@ -16,8 +15,6 @@ export default function ProductDetail() {
   const { products, loading } = useProducts()
   const product = products.find((p) => p.id === id)
 
-  const imageBlobUrls = useObjectUrls(product?.imageBlobs)
-  const videoBlobUrls = useObjectUrls(product?.videoBlobs)
   const recentIds = useRecentlyViewed(product?.id)
 
   const [activeIndex, setActiveIndex] = useState(0)
@@ -43,7 +40,8 @@ export default function ProductDetail() {
     return <Navigate to="/shop" replace />
   }
 
-  const galleryImages = [...(product.images || []), ...imageBlobUrls]
+  const galleryImages = product.images || []
+  const videoUrls = product.videos || []
   const activeImage = galleryImages[activeIndex] || galleryImages[0]
   const badgeLabel = categoryLabels[product.category] || formatCategoryLabel(product.category)
   const colors = product.colors || []
@@ -110,9 +108,9 @@ export default function ProductDetail() {
               ))}
             </div>
           )}
-          {videoBlobUrls.length > 0 && (
+          {videoUrls.length > 0 && (
             <div className="product-detail-videos">
-              {videoBlobUrls.map((src) => (
+              {videoUrls.map((src) => (
                 <video key={src} src={src} controls className="product-detail-video" />
               ))}
             </div>

@@ -6,9 +6,13 @@ export function useSiteContent() {
 
   useEffect(() => {
     let active = true
-    loadSiteContent().then((c) => {
-      if (active) setContent(c)
-    })
+    loadSiteContent()
+      .then((c) => {
+        if (active) setContent(c)
+      })
+      .catch((err) => {
+        console.error('Failed to load site content:', err)
+      })
     return () => {
       active = false
     }
@@ -17,8 +21,8 @@ export function useSiteContent() {
   const updateContent = useCallback(
     async (updates) => {
       const next = { ...content, ...updates }
-      setContent(next)
       await saveSiteContent(next)
+      setContent(next)
     },
     [content]
   )
