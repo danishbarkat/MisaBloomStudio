@@ -40,17 +40,16 @@ create the bucket/policies from Dashboard → Storage instead (bucket
 `product-media`, public; read for everyone, insert/update/delete for
 authenticated only).
 
-## One-time steps in the Dashboard
+## One-time dashboard steps — status
 
-1. **Create the admin user** (the login for the shop owner):
-   Authentication → Users → Add user → email + password, tick
-   "Auto Confirm User". Use a real, monitored email — password recovery
-   goes there.
-2. **Disable public sign-ups** (required — this is what makes
-   "authenticated = admin" true): Authentication → Sign In / Providers →
-   turn OFF "Allow new users to sign up".
-3. Recommended: rotate the database password (Project Settings → Database)
-   if it has ever been shared over chat/email.
+1. **Admin user: DONE** (2026-07-27) — `misa.bloomstudio@gmail.com`,
+   created via the auth admin API, login verified. To reset the password
+   later: Dashboard → Authentication → Users → the user → Reset password.
+2. **Public sign-ups: DISABLED** (2026-07-27) — verified: the signup
+   endpoint returns `signup_disabled`. This is what makes
+   "authenticated = admin" true; do not re-enable.
+3. Still recommended: rotate the database password (Project Settings →
+   Database) if it has ever been shared over chat/email.
 
 ## Security model
 
