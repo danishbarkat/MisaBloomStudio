@@ -1,24 +1,41 @@
-import { useState, useCallback } from 'react'
-import { verifyCredentials, AUTH_SESSION_KEY } from '../lib/auth'
+import { useState, useEffect, useCallback } from 'react'
+import { supabase } from '../lib/supabase'
 
 export function useAdminAuth() {
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => sessionStorage.getItem(AUTH_SESSION_KEY) === 'true'
-  )
+  const [session, setSession] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const login = useCallback((username, password) => {
-    if (verifyCredentials(username, password)) {
-      sessionStorage.setItem(AUTH_SESSION_KEY, 'true')
-      setIsAuthenticated(true)
-      return true
+  useEffect(() => {
+    let active = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setSession(data.session)
+        setLoading(false)
+      }
+    })
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next)
+      setLoading(false)
+    })
+    return () => {
+      active = false
+      subscription.subscription.unsubscribe()
     }
-    return false
   }, [])
 
-  const logout = useCallback(() => {
-    sessionStorage.removeItem(AUTH_SESSION_KEY)
-    setIsAuthenticated(false)
+  // Returns null on success, or an error message to display.
+  const login = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (!error) return null
+    if (error.message === 'Invalid login credentials') {
+      return 'Incorrect email or password.'
+    }
+    return error.message
   }, [])
 
-  return { isAuthenticated, login, logout }
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut()
+  }, [])
+
+  return { isAuthenticated: Boolean(session), loading, login, logout }
 }

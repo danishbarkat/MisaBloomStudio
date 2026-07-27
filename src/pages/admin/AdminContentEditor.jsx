@@ -7,6 +7,7 @@ export default function AdminContentEditor() {
   const { content, updateContent } = useSiteContent()
   const [form, setForm] = useState(content)
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     setForm(content)
@@ -19,8 +20,14 @@ export default function AdminContentEditor() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    await updateContent(form)
-    setSaved(true)
+    setError('')
+    try {
+      await updateContent(form)
+      setSaved(true)
+    } catch (err) {
+      console.error('Failed to save site content:', err)
+      setError(err.message || 'Something went wrong while saving. Please try again.')
+    }
   }
 
   return (
@@ -77,6 +84,7 @@ export default function AdminContentEditor() {
           />
         </label>
 
+        {error && <p className="admin-error">{error}</p>}
         <div className="admin-form-actions">
           <button type="submit" className="btn btn-primary">Save Changes</button>
           {saved && <span className="admin-saved-msg">Saved!</span>}

@@ -6,8 +6,8 @@ export default function AdminLayout({ title, children }) {
   const { logout } = useAdminAuth()
   const navigate = useNavigate()
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     navigate('/admin/login')
   }
 
