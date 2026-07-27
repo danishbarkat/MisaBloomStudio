@@ -21,6 +21,15 @@ export default function ProductDetail() {
   const recentIds = useRecentlyViewed(product?.id)
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [zooming, setZooming] = useState(false)
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 })
+
+  function handleImageMouseMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setZoomPos({ x, y })
+  }
 
   if (loading) {
     return <div className="section container">Loading…</div>
@@ -52,7 +61,22 @@ export default function ProductDetail() {
         <div className="product-detail-media">
           <span className="product-detail-badge">{badgeLabel}</span>
           {activeImage && (
-            <img src={activeImage} alt={product.name} className="product-detail-image" />
+            <div
+              className="product-detail-image-wrap"
+              onMouseEnter={() => setZooming(true)}
+              onMouseLeave={() => setZooming(false)}
+              onMouseMove={handleImageMouseMove}
+            >
+              <img src={activeImage} alt={product.name} className="product-detail-image" />
+              <div
+                className={`product-detail-zoom-overlay ${zooming ? 'active' : ''}`}
+                style={{
+                  backgroundImage: `url("${activeImage}")`,
+                  backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+                }}
+                aria-hidden="true"
+              />
+            </div>
           )}
           {galleryImages.length > 1 && (
             <div className="product-detail-thumbs">

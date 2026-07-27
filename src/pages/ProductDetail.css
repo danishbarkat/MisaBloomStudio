@@ -36,12 +36,33 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
-.product-detail-image {
-  width: 100%;
+.product-detail-image-wrap {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lift);
+  cursor: zoom-in;
+}
+
+.product-detail-image {
+  display: block;
+  width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+}
+
+.product-detail-zoom-overlay {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 200%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.product-detail-zoom-overlay.active {
+  opacity: 1;
 }
 
 .product-detail-thumbs {
