@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProducts } from '../hooks/useProducts'
-import { useObjectUrl } from '../hooks/useObjectUrl'
+import { useObjectUrls } from '../hooks/useObjectUrls'
 import './Home.css'
 
 const brandTiles = [
@@ -29,8 +29,8 @@ function ShopTile({ title, image, className, href }) {
 }
 
 function CategorySlide({ category, product }) {
-  const blobUrl = useObjectUrl(product.imageBlobs?.[0])
-  const image = blobUrl || product.images?.[0] || product.image
+  const blobUrls = useObjectUrls(product.imageBlobs || [])
+  const image = blobUrls[0] || product.images?.[0] || product.image
   const label = category.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 
   return <Link to={`/shop?category=${encodeURIComponent(category)}`}><img src={image} alt={label} /><span>{label}</span></Link>
