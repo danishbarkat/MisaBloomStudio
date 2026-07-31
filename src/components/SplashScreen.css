@@ -8,7 +8,7 @@
   justify-content: center;
   gap: 20px;
   background:
-    radial-gradient(circle at 15% 0%, rgba(201, 123, 132, 0.08), transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(152, 99, 72, 0.08), transparent 45%),
     radial-gradient(circle at 85% 15%, rgba(184, 147, 90, 0.1), transparent 40%),
     var(--color-bg);
   transition: opacity 0.4s ease;

@@ -19,7 +19,7 @@ export default function SplashScreen() {
   return (
     <div className={`splash-screen ${fading ? 'splash-fade-out' : ''}`} aria-hidden="true">
       <div className="splash-logo-ring">
-        <img src="/logo Misa.jpeg" alt="MisaBloom Studio" />
+        <img src="/logo%20Misa.png" alt="MisaBloom Studio" />
       </div>
       <p className="splash-tagline">Blooming beauty, one stitch at a time.</p>
     </div>

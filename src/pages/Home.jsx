@@ -1,247 +1,157 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ProductCard from '../components/ProductCard'
-import WhatsAppButton from '../components/WhatsAppButton'
-import Reveal from '../components/Reveal'
-import SectionDivider from '../components/SectionDivider'
 import { useProducts } from '../hooks/useProducts'
-import { useSiteContent } from '../hooks/useSiteContent'
-import { INSTAGRAM_URL } from '../data/constants'
+import { useObjectUrl } from '../hooks/useObjectUrl'
 import './Home.css'
 
-const categories = [
-  { key: 'bouquets', label: 'Bouquets', image: '/bouquet flower.jpeg' },
-  { key: 'bags', label: 'Bags', image: '/RED ROSE BAG.png' },
-  { key: 'quran-covers', label: 'Quran Covers', image: '/Quran Cover Kaba.png' },
-  { key: 'gajra', label: 'Gajra', image: '/Gajray.png' },
+const brandTiles = [
+  { title: 'Crochet Bouquets', image: '/bouquet flower.jpeg', className: 'brand-main', href: '/shop?category=bouquets' },
+  { title: 'Macramé Bags', image: '/Brown Mecrame bag.png', className: 'brand-bag', href: '/shop?category=bags' },
+  { title: 'Quran Covers', image: '/Khizra Quran Cover.png', className: 'brand-cover', href: '/shop?category=quran-covers' },
+  { title: 'Everlasting Gajra', image: '/Gajray.png', className: 'brand-gajra', href: '/shop?category=gajra' },
 ]
 
-const featuredIds = ['rose-bouquet', 'red-rose-bag', 'khizra-quran-cover', 'gajra']
+const heroSlides = [
+  { eyebrow: 'HANDMADE WITH LOVE', title: <>Beautiful things,<br />made to last.</>, description: 'Thoughtful crochet gifts for every occasion.', image: '/banner.png', href: '/shop' },
+  { eyebrow: 'CROCHET BOUQUETS', title: <>Flowers that<br />never fade.</>, description: 'A keepsake bouquet, handmade one stitch at a time.', image: '/bouquet flower.jpeg', href: '/shop?category=bouquets' },
+  { eyebrow: 'HANDMADE BAGS', title: <>Carry a little<br />craftsmanship.</>, description: 'Statement bags made to brighten everyday moments.', image: '/RED ROSE BAG.png', href: '/shop?category=bags' },
+  { eyebrow: 'QURAN COVERS', title: <>Made with<br />meaning.</>, description: 'Beautiful handcrafted covers for treasured pages.', image: '/Khizra Quran Cover.png', href: '/shop?category=quran-covers' },
+  { eyebrow: 'EVERLASTING GAJRA', title: <>Little blooms,<br />lasting joy.</>, description: 'Soft, colourful crochet florals made for celebrations.', image: '/Gajray.png', href: '/shop?category=gajra' },
+]
 
-const icons = {
-  heart: (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M12 20s-7-4.35-9.5-8.5C1 8 2.5 4.5 6 4.5c2 0 3.5 1.2 4 2.5.5-1.3 2-2.5 4-2.5 3.5 0 5 3.5 3.5 7C19 15.65 12 20 12 20z" />
-    </svg>
-  ),
-  calendar: (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 9h18M8 3v4M16 3v4" />
-    </svg>
-  ),
-  palette: (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1-2s-.5-2 1-2h1a4 4 0 0 0 4-4 8 8 0 0 0-7-10z" />
-      <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
-      <circle cx="16" cy="10" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  chat: (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 8.9 8.9 0 0 1-3.5-.7L3 20l1-5.5A8.4 8.4 0 1 1 21 11.5z" />
-    </svg>
-  ),
-  truck: (
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <rect x="1" y="7" width="13" height="10" rx="1.5" />
-      <path d="M14 10h4l4 3.5V17h-8z" />
-      <circle cx="6" cy="19" r="1.6" />
-      <circle cx="17.5" cy="19" r="1.6" />
-    </svg>
-  ),
+function ShopTile({ title, image, className, href }) {
+  return (
+    <Link to={href} className={`brand-tile ${className}`}>
+      <img src={image} alt={title} />
+      <div className="brand-tile-copy"><h3>{title}</h3><span>Shop now</span></div>
+    </Link>
+  )
 }
 
-const trustItems = [
-  { icon: 'heart', label: 'Handmade Quality' },
-  { icon: 'calendar', label: 'Made to Order' },
-  { icon: 'palette', label: 'Custom Colors' },
-  { icon: 'chat', label: 'WhatsApp Support' },
-]
+function CategorySlide({ category, product }) {
+  const blobUrl = useObjectUrl(product.imageBlobs?.[0])
+  const image = blobUrl || product.images?.[0] || product.image
+  const label = category.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 
-const whyChooseItems = [
-  { icon: 'heart', title: 'Handmade with Care', text: 'Every piece is crocheted by hand — never mass-produced.' },
-  { icon: 'calendar', title: 'Made to Order', text: 'Colors and sizes made just for you, every time.' },
-  { icon: 'chat', title: 'Easy WhatsApp Ordering', text: 'Chat, confirm, done — no complicated checkout.' },
-  { icon: 'truck', title: 'Delivered With Care', text: 'Carefully packed and delivered safely to your door.' },
-]
+  return <Link to={`/shop?category=${encodeURIComponent(category)}`}><img src={image} alt={label} /><span>{label}</span></Link>
+}
 
 export default function Home() {
   const { products } = useProducts()
-  const { content } = useSiteContent()
-  const featured = featuredIds.map((id) => products.find((p) => p.id === id)).filter(Boolean)
-  const displayFeatured = featured.length ? featured : products.slice(0, 4)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [categoryPaused, setCategoryPaused] = useState(false)
+  const [categoryPosition, setCategoryPosition] = useState(0)
+  const categoryTrackRef = useRef(null)
+  const featured = products.slice(0, 3)
+  const spotlight = products.find((p) => p.id === 'red-rose-bag') || products[0]
+  const slide = heroSlides[activeSlide]
+  const categoryGroups = useMemo(() => {
+    const firstProductByCategory = new Map()
+    products.forEach((product) => {
+      if (product.category && !firstProductByCategory.has(product.category)) firstProductByCategory.set(product.category, product)
+    })
+    return Array.from(firstProductByCategory, ([category, product]) => ({ category, product }))
+  }, [products])
+  const categoryStopCount = Math.max(1, categoryGroups.length - 3)
 
-  const categoryCounts = products.reduce((acc, p) => {
-    acc[p.category] = (acc[p.category] || 0) + 1
-    return acc
-  }, {})
+  useEffect(() => {
+    setCategoryPosition((current) => Math.min(current, categoryStopCount - 1))
+  }, [categoryStopCount])
 
-  const spotlight = products.find((p) => p.id === 'rose-bouquet') || products[0]
+  useEffect(() => {
+    const sliderTimer = window.setInterval(() => setActiveSlide((current) => (current + 1) % heroSlides.length), 4800)
+    return () => window.clearInterval(sliderTimer)
+  }, [])
+
+  useEffect(() => {
+    if (categoryPaused || categoryGroups.length <= 4) return undefined
+    const carouselTimer = window.setInterval(() => {
+      const track = categoryTrackRef.current
+      const card = track?.firstElementChild
+      if (!track || !card) return
+      const gap = Number.parseFloat(window.getComputedStyle(track).gap) || 0
+      const nextStep = card.getBoundingClientRect().width + gap
+      const nextPosition = categoryPosition >= categoryStopCount - 1 ? 0 : categoryPosition + 1
+      track.scrollTo({ left: nextStep * nextPosition, behavior: 'smooth' })
+      setCategoryPosition(nextPosition)
+    }, 3500)
+    return () => window.clearInterval(carouselTimer)
+  }, [categoryGroups.length, categoryPaused, categoryPosition, categoryStopCount])
+
+  function moveCategoryCarousel(position) {
+    const track = categoryTrackRef.current
+    const card = track?.firstElementChild
+    if (!track || !card) return
+    const gap = Number.parseFloat(window.getComputedStyle(track).gap) || 0
+    track.scrollTo({ left: (card.getBoundingClientRect().width + gap) * position, behavior: 'smooth' })
+    setCategoryPosition(position)
+  }
 
   return (
-    <div className="home">
-      <section className="hero-split">
-        <div className="container hero-split-inner">
-          <Reveal className="hero-split-text">
-            <span className="hero-eyebrow">✿ Handmade in Pakistan ✿</span>
-            <h1>{content.heroTitle}</h1>
-            <p>{content.heroSubtitle}</p>
-            <div className="hero-actions">
-              <Link to="/shop" className="btn btn-primary">Explore Shop</Link>
-              <WhatsAppButton label="Chat on WhatsApp" />
-            </div>
-            <div className="hero-trust-row">
-              {trustItems.map((item) => (
-                <div key={item.label} className="hero-trust-item">
-                  <span className="hero-trust-icon">{icons[item.icon]}</span>
-                  {item.label}
-                </div>
-              ))}
-            </div>
-          </Reveal>
-          <Reveal className="hero-split-media" delay={120}>
-            <div className="hero-split-blob" aria-hidden="true" />
-            <img src="/banner_image.png" alt="Handmade crochet yarn, hooks, and a work-in-progress crochet piece" />
-          </Reveal>
+    <div className="reference-home">
+      <section className="reference-hero">
+        <img key={slide.image} className="hero-slide-image" src={slide.image} alt="MisaBloom handmade collection" />
+        <div className="hero-shade" />
+        <div className="hero-message">
+          <p>{slide.eyebrow}</p>
+          <h1>{slide.title}</h1>
+          <span>{slide.description}</span>
+          <Link to={slide.href} className="lime-button">Shop now</Link>
+        </div>
+        <div className="hero-dots" aria-label="Collection slides">{heroSlides.map((heroSlide, index) => <button key={heroSlide.eyebrow} className={index === activeSlide ? 'active' : ''} onClick={() => setActiveSlide(index)} aria-label={`Show ${heroSlide.eyebrow}`}/>)}</div>
+      </section>
+
+      <section className="quick-benefits shell">
+        <div className="benefit-card"><b><svg viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /></svg></b><span>Handmade with care<small>Made specially for you</small></span></div>
+        <div className="benefit-card"><b><svg viewBox="0 0 24 24"><path d="M12 20V4M6 9h12M7.5 20h9M8 4c0 2.7-1.2 4.3-3 5M16 4c0 2.7 1.2 4.3 3 5" /><path d="M12 14c-3.2 0-5.3 1.5-5.3 3.5 0 1.2 1 2.5 2.7 2.5h5.2c1.7 0 2.7-1.3 2.7-2.5 0-2-2.1-3.5-5.3-3.5Z" /></svg></b><span>Custom orders<small>Choose your favourite colours</small></span></div>
+        <div className="benefit-card"><b><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5Z" /><path d="M8.5 11.7h.01M12 11.7h.01M15.5 11.7h.01" /></svg></b><span>Easy ordering<small>Chat with us on WhatsApp</small></span></div>
+        <div className="benefit-card"><b><svg viewBox="0 0 24 24"><path d="M3 6h12v10H3zM15 10h3l3 3v3h-6zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg></b><span>Nationwide delivery<small>Carefully packed for you</small></span></div>
+      </section>
+
+      <section className="shop-section shell">
+        <p className="section-kicker">DISCOVER THE COLLECTION</p><h2>Shop by style</h2>
+        <div className="brand-grid">{brandTiles.map((tile) => <ShopTile key={tile.title} {...tile} />)}</div>
+        <Link className="all-link" to="/shop">View all pieces <span>→</span></Link>
+      </section>
+
+      <section className="shop-section shell category-section">
+        <p className="section-kicker">FIND SOMETHING SPECIAL</p><h2>Shop by category</h2>
+        <div className="category-carousel" onMouseEnter={() => setCategoryPaused(true)} onMouseLeave={() => setCategoryPaused(false)} onTouchStart={() => setCategoryPaused(true)} onTouchEnd={() => setCategoryPaused(false)}>
+          <div className="reference-categories" ref={categoryTrackRef} onScroll={(event) => {
+            const card = event.currentTarget.firstElementChild
+            if (!card) return
+            const gap = Number.parseFloat(window.getComputedStyle(event.currentTarget).gap) || 0
+            const position = Math.round(event.currentTarget.scrollLeft / (card.getBoundingClientRect().width + gap))
+            setCategoryPosition(Math.min(Math.max(0, position), categoryStopCount - 1))
+          }}>
+            {categoryGroups.map(({ category, product }) => <CategorySlide key={category} category={category} product={product} />)}
+          </div>
+          <div className="category-dots" aria-label="Category carousel navigation">{Array.from({ length: categoryStopCount }, (_, index) => <button key={index} onClick={() => moveCategoryCarousel(index)} className={index === categoryPosition ? 'active' : ''} aria-label={`Show category group ${index + 1}`} />)}</div>
         </div>
       </section>
 
-      <section className="stats-bar">
-        <div className="container stats-bar-inner">
-          <div className="stat-item">
-            <span className="stat-number">100%</span>
-            <span className="stat-label">Handmade With Love</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-number">4+</span>
-            <span className="stat-label">Product Categories</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-number">1-on-1</span>
-            <span className="stat-label">Custom Orders</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-number">Fast</span>
-            <span className="stat-label">WhatsApp Response</span>
-          </div>
+      {spotlight && <section className="product-focus shell">
+        <div className="focus-thumb-list"><img src="/RED ROSE BAG.png" alt="Red rose crochet bag" /><img src="/Mecrsme Bag.png" alt="Navy crochet bag" /></div>
+        <div className="focus-image"><img src="/RED ROSE BAG.png" alt={spotlight.name} /></div>
+        <div className="focus-details"><p className="section-kicker">FEATURED PIECE</p><h2>{spotlight.name}</h2><div className="stars">★★★★★</div><p>{spotlight.description}</p><span className="focus-price">Made to order</span><Link to={`/shop/${spotlight.id}`} className="lime-button">View details</Link></div>
+      </section>}
+
+      <section className="offer-section shell">
+        <p className="section-kicker">A LITTLE EXTRA LOVE</p><h2>Featured collection</h2>
+        <div className="offer-grid">
+          <Link to="/shop?category=bouquets" className="offer-banner"><img src="/banner_image.png" alt="Crochet workspace" /><div><em>Made for keepsakes</em><b>Featured<br />Collection</b><span>Explore the edit →</span></div></Link>
+          {featured.map((product) => <Link to={`/shop/${product.id}`} className="mini-product" key={product.id}><img src={product.images?.[0] || product.image} alt={product.name} /><div><b>{product.name}</b><span>View details</span></div></Link>)}
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <Reveal>
-            <span className="eyebrow">Our Craft</span>
-            <h2 className="section-title">Shop by Category</h2>
-            <SectionDivider />
-            <p className="section-subtitle">Every piece is handmade to order — pick a category to begin.</p>
-          </Reveal>
-          <div className="category-grid">
-            {categories.map((cat, i) => (
-              <Reveal key={cat.key} delay={i * 80}>
-                <Link to={`/shop?category=${cat.key}`} className="category-card">
-                  <img src={cat.image} alt={cat.label} />
-                  <span className="category-card-overlay" />
-                  <span className="category-card-count">
-                    {categoryCounts[cat.key] || 0} Design{(categoryCounts[cat.key] || 0) === 1 ? '' : 's'}
-                  </span>
-                  <span className="category-card-label">{cat.label}</span>
-                  <span className="category-card-arrow" aria-hidden="true">&rarr;</span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+      <section className="story-section shell">
+        <div className="story-copy"><p className="section-kicker">THE MISABLOOM STORY</p><h2>Made slowly,<br />given joyfully.</h2><p>Every MisaBloom creation is carefully handcrafted, so your gift becomes a keepsake instead of a moment.</p><Link className="lime-button" to="/about">Our story</Link></div>
+        <img src="/banner.png" alt="Yarn and handmade crochet materials" />
       </section>
 
-      {spotlight && (
-        <section className="section section-alt">
-          <div className="container">
-            <Reveal className="spotlight-banner">
-              <div className="spotlight-media">
-                <img src="/banner.png" alt="Handmade crochet yarn, hooks, and a work-in-progress crochet rose" />
-              </div>
-              <div className="spotlight-info">
-                <span className="spotlight-badge">Fan Favourite</span>
-                <h2>A Bouquet That Never Fades.</h2>
-                <p>Hand-crocheted rose bouquets, wrapped and ribboned — a gift that lasts far longer than fresh flowers.</p>
-                <Link to={`/shop/${spotlight.id}`} className="btn btn-primary">
-                  View Details
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
+      <blockquote>“When hope seems distant, seek solace in the embrace of your child.<br />Their little hands fill our lives with joy.”</blockquote>
 
-      <section className="section">
-        <div className="container">
-          <Reveal>
-            <span className="eyebrow">Fan Favourites</span>
-            <h2 className="section-title">Featured Pieces</h2>
-            <SectionDivider />
-            <p className="section-subtitle">A few favourites from the studio.</p>
-          </Reveal>
-          <div className="product-grid">
-            {displayFeatured.map((p, i) => (
-              <Reveal key={p.id} delay={i * 80}>
-                <ProductCard product={p} />
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section-alt">
-        <div className="container">
-          <Reveal>
-            <span className="eyebrow">Why MisaBloom</span>
-            <h2 className="section-title">Why Choose Us</h2>
-            <SectionDivider />
-          </Reveal>
-          <div className="why-choose-grid">
-            {whyChooseItems.map((item, i) => (
-              <Reveal key={item.title} delay={i * 80} className="why-choose-card">
-                <span className="why-choose-icon">{icons[item.icon]}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section insta-teaser">
-        <div className="container">
-          <Reveal>
-            <span className="eyebrow">@misa.bloomstudio</span>
-            <h2 className="section-title">Follow the Journey</h2>
-            <SectionDivider />
-          </Reveal>
-          <div className="insta-grid">
-            {['/rose bucket insta.png', '/Brown Mecrame bag.png', '/Mecrsme Bag.png'].map((src, i) => (
-              <Reveal key={src} delay={i * 80} className="insta-grid-item">
-                <img src={src} alt="MisaBloom Instagram" />
-              </Reveal>
-            ))}
-          </div>
-          <div className="insta-teaser-cta">
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-              Follow @misa.bloomstudio
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="section cta-banner">
-        <div className="container cta-banner-inner">
-          <Reveal>
-            <h2>Ready to Order Something Beautiful?</h2>
-            <p>Message us on WhatsApp — tell us the colors, sizes, and design you have in mind.</p>
-            <WhatsAppButton label="Chat on WhatsApp" className="btn btn-whatsapp cta-banner-btn" />
-          </Reveal>
-        </div>
-      </section>
+      <section className="shop-section shell journal-section"><p className="section-kicker">FROM THE STUDIO</p><h2>Our journal</h2><div className="journal-grid">{['How to care for crochet keepsakes', 'Thoughtful handmade gift ideas', 'The little joy of slow making'].map((title, index) => <article key={title}><div className={`journal-image journal-${index}`} /><h3>{title}</h3><p>A small note from our studio, made for gifting and keeping.</p><Link to="/about">Read more →</Link></article>)}</div></section>
     </div>
   )
 }

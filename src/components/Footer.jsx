@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="container footer-grid">
         <div className="footer-col footer-col-brand">
           <span className="footer-logo-ring">
-            <img src="/logo Misa.jpeg" alt="MisaBloom Studio" className="footer-logo" />
+            <img src="/logo%20Misa.png" alt="MisaBloom Studio" className="footer-logo" />
           </span>
           <p className="footer-tagline">{content.footerTagline}</p>
         </div>

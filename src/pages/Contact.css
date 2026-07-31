@@ -52,7 +52,7 @@
   background: linear-gradient(135deg, var(--color-rose), var(--color-rose-dark));
   color: #fff;
   font-family: var(--font-display);
-  box-shadow: 0 6px 16px rgba(201, 123, 132, 0.35);
+  box-shadow: 0 6px 16px rgba(106, 63, 42, 0.35);
   margin-bottom: 12px;
 }
 

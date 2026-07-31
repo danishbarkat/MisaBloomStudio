@@ -28,7 +28,7 @@ export default function AdminLogin() {
   return (
     <div className="admin-auth-page">
       <form className="admin-auth-card" onSubmit={handleSubmit}>
-        <img src="/logo Misa.jpeg" alt="MisaBloom Studio" className="admin-auth-logo" />
+        <img src="/logo%20Misa.png" alt="MisaBloom Studio" className="admin-auth-logo" />
         <h1>Admin Login</h1>
         <label>
           Email

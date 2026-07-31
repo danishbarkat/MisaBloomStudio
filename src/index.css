@@ -5,8 +5,8 @@
   --color-bg-alt: #F3E9D8;
   --color-brown: #6B4F3B;
   --color-brown-dark: #4A362A;
-  --color-rose: #C97B84;
-  --color-rose-dark: #B15F6B;
+  --color-rose: #986348;
+  --color-rose-dark: #6A3F2A;
   --color-gold: #B8935A;
   --color-text: #3A2C22;
   --color-whatsapp: #25D366;
@@ -31,13 +31,15 @@ html, body, #root {
 
 body {
   background:
-    radial-gradient(circle at 15% 0%, rgba(201, 123, 132, 0.06), transparent 45%),
+    radial-gradient(circle at 15% 0%, rgba(152, 99, 72, 0.06), transparent 45%),
     radial-gradient(circle at 85% 15%, rgba(184, 147, 90, 0.08), transparent 40%),
     var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
   line-height: 1.6;
 }
+
+main { background: #fff; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
