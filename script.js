@@ -19,21 +19,34 @@ let PRODUCTS = DEFAULT_PRODUCTS;
 let CATEGORIES = DEFAULT_CATEGORIES;
 
 const CATEGORY_EMOJI = { "Key Chains": "🔑", "Bouquets": "💐", "Gajray": "🌹", "Bags": "👜", "Hair Clips & Bands": "🎀", "Quran Covers": "📖" };
+// Category names stay in English inside the data (links, admin panel, database);
+// customers see these Arabic names.
+const CATEGORY_AR = {
+  "All": "الكل",
+  "Key Chains": "ميداليات المفاتيح",
+  "Bouquets": "باقات الورد",
+  "Gajray": "أساور الزهور",
+  "Bags": "الحقائب",
+  "Hair Clips & Bands": "مشابك وربطات الشعر",
+  "Quran Covers": "أغلفة المصحف",
+};
+const catName = (c) => CATEGORY_AR[c] || c;
 const PRICE_RANGES = {
-  "0-499": "Under Rs. 500",
-  "500-999": "Rs. 500 – 999",
-  "1000-2999": "Rs. 1,000 – 2,999",
-  "3000-": "Rs. 3,000 & above",
+  "0-499": "أقل من 500 روبية",
+  "500-999": "500 – 999 روبية",
+  "1000-2999": "1,000 – 2,999 روبية",
+  "3000-": "3,000 روبية فأكثر",
 };
 
 /* ================= HELPERS ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const fmt = (n) => "Rs. " + Number(n).toLocaleString("en-PK");
+const fmt = (n) => Number(n).toLocaleString("en-PK") + " روبية";
+const countLabel = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 const escapeHTML = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const customizeLink = (p) =>
-  waLink(`Assalam o Alaikum! 🌸 I'd like a customized *${p.name}* (${fmt(p.price)}).\n\nColours / details: `);
+  waLink(`السلام عليكم! 🌸 أرغب في طلب *${p.name}* بشكل مخصّص (${fmt(p.price)}).\n\nالألوان / التفاصيل: `);
 const catLink = (c) => `#shop/cat/${encodeURIComponent(c)}`;
 
 function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
@@ -57,7 +70,7 @@ function placeholder(p) {
       <path d='M60 60 Q100 95 80 120' fill='none' stroke='#ffffff' stroke-width='6' stroke-linecap='round'/>
     </g>
     <text x='200' y='400' text-anchor='middle' font-family='Georgia, serif' font-size='24' fill='${dark}'>${escapeHTML(p ? p.name : "")}</text>
-    <text x='200' y='432' text-anchor='middle' font-family='Arial, sans-serif' font-size='15' fill='${dark}' opacity='.7'>Photo coming soon</text>
+    <text x='200' y='432' text-anchor='middle' font-family='Arial, sans-serif' font-size='15' fill='${dark}' opacity='.7'>الصورة قريبًا</text>
   </svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
@@ -84,7 +97,7 @@ document.addEventListener("error", (e) => {
 const onSale = (p) => p.oldPrice && p.oldPrice > p.price;
 const discount = (p) => Math.round((1 - p.price / p.oldPrice) * 100);
 const priceHTML = (p) =>
-  (p.custom ? "From " : "") + fmt(p.price) + (onSale(p) ? ` <s>${fmt(p.oldPrice)}</s>` : "");
+  (p.custom ? "ابتداءً من " : "") + fmt(p.price) + (onSale(p) ? ` <s>${fmt(p.oldPrice)}</s>` : "");
 
 let toastTimer;
 function toast(msg) {
@@ -101,8 +114,8 @@ const saveWish = () => store("misaWish", [...wish]);
 function toggleWish(id) {
   const p = findProduct(id);
   if (!p) return;
-  if (wish.has(id)) { wish.delete(id); toast("💔 Removed from wishlist"); }
-  else { wish.add(id); toast(`❤ ${p.name} saved to wishlist`); }
+  if (wish.has(id)) { wish.delete(id); toast("💔 تمت الإزالة من المفضلة"); }
+  else { wish.add(id); toast(`❤ تم حفظ ${p.name} في المفضلة`); }
   saveWish(); updateWishUI();
 }
 function updateWishUI() {
@@ -113,7 +126,7 @@ function updateWishUI() {
     const on = wish.has(+b.dataset.wish);
     b.classList.toggle("on", on);
     b.textContent = on ? "♥" : "♡";
-    b.setAttribute("aria-label", on ? "Remove from wishlist" : "Add to wishlist");
+    b.setAttribute("aria-label", on ? "إزالة من المفضلة" : "أضف إلى المفضلة");
   });
   if (!$("#wishlist").hidden) renderWishlist();
 }
@@ -121,7 +134,7 @@ function renderWishlist() {
   const list = PRODUCTS.filter((p) => wish.has(p.id));
   $("#wishGrid").innerHTML = list.map(productCard).join("");
   $("#wishEmpty").hidden = list.length > 0;
-  $("#wishNote").textContent = list.length ? `${list.length} saved item${list.length > 1 ? "s" : ""}` : "";
+  $("#wishNote").textContent = list.length ? `المنتجات المحفوظة: ${list.length}` : "";
 }
 
 /* ================= PRODUCT CARD ================= */
@@ -133,10 +146,10 @@ function productCard(p, i = 0) {
     p.tag ? `<span class="tag ${p.custom ? "tag-custom" : ""}">${escapeHTML(p.tag)}</span>` : "",
   ].join("");
   const action = p.custom
-    ? `<a class="quick-add wa" href="${customizeLink(p)}" target="_blank" rel="noopener">💬 Customize on WhatsApp</a>`
+    ? `<a class="quick-add wa" href="${customizeLink(p)}" target="_blank" rel="noopener">💬 خصّصه عبر واتساب</a>`
     : hasOpts
-      ? `<button class="quick-add" data-view="${p.id}">Choose option</button>`
-      : `<button class="quick-add" data-add="${p.id}">＋ Quick Add</button>`;
+      ? `<button class="quick-add" data-view="${p.id}">اختر الخيار</button>`
+      : `<button class="quick-add" data-add="${p.id}">＋ أضف إلى السلة</button>`;
   return `
   <article class="product" style="animation-delay:${Math.min(i, 8) * 40}ms">
     <div class="p-img" data-view="${p.id}">
@@ -144,13 +157,13 @@ function productCard(p, i = 0) {
       ${photos[1] ? `<img class="img2" ${imgAttrs(p, photos[1])} alt="" loading="lazy">` : ""}
       <div class="badges">${badges}</div>
       ${photos.length > 1 ? `<span class="more-photos">📷 ${photos.length}</span>` : ""}
-      <button class="wish-btn ${wish.has(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="${wish.has(p.id) ? "Remove from" : "Add to"} wishlist">${wish.has(p.id) ? "♥" : "♡"}</button>
+      <button class="wish-btn ${wish.has(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="${wish.has(p.id) ? "إزالة من المفضلة" : "أضف إلى المفضلة"}">${wish.has(p.id) ? "♥" : "♡"}</button>
       ${action}
     </div>
     <div class="p-body">
-      <span class="p-cat">${escapeHTML(p.category)}</span>
+      <span class="p-cat">${escapeHTML(catName(p.category))}</span>
       <h3 class="p-name" data-view="${p.id}">${escapeHTML(p.name)}</h3>
-      ${hasOpts ? `<span class="p-opts">🎨 ${p.options.length} colours / designs</span>` : ""}
+      ${hasOpts ? `<span class="p-opts">🎨 ${p.options.length} ألوان / تصاميم</span>` : ""}
       <div class="p-price ${onSale(p) ? "sale" : ""}">${priceHTML(p)}</div>
     </div>
   </article>`;
@@ -167,7 +180,7 @@ function renderHome() {
       : `<span>${CATEGORY_EMOJI[c] || "🧶"}</span>`;
     return `<a class="cat-circle" href="${catLink(c)}">
       <div class="ring">${pic}</div>
-      <strong>${escapeHTML(c)}</strong><small>${items.length} item${items.length === 1 ? "" : "s"}</small></a>`;
+      <strong>${escapeHTML(catName(c))}</strong><small>${countLabel(items.length, "منتج واحد", "منتجات")}</small></a>`;
   }).join("");
 
   // rails
@@ -182,7 +195,7 @@ function renderHome() {
 /* hero slider */
 const slides = $$(".slide");
 let slideIdx = 0, slideTimer = null;
-$("#slideDots").innerHTML = slides.map((_, i) => `<button aria-label="Slide ${i + 1}" data-slide="${i}"></button>`).join("");
+$("#slideDots").innerHTML = slides.map((_, i) => `<button aria-label="الشريحة ${i + 1}" data-slide="${i}"></button>`).join("");
 function goSlide(i) {
   slideIdx = (i + slides.length) % slides.length;
   slides.forEach((s, j) => s.classList.toggle("active", j === slideIdx));
@@ -198,7 +211,8 @@ $(".hero-slider").addEventListener("touchstart", (e) => { touchX = e.touches[0].
 $(".hero-slider").addEventListener("touchend", (e) => {
   if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
-  if (Math.abs(dx) > 40) { goSlide(slideIdx + (dx < 0 ? 1 : -1)); autoSlide(); }
+  // right-to-left page: swiping right shows the next slide
+  if (Math.abs(dx) > 40) { goSlide(slideIdx + (dx > 0 ? 1 : -1)); autoSlide(); }
   touchX = null;
 });
 goSlide(0); autoSlide();
@@ -214,9 +228,9 @@ document.addEventListener("click", (e) => {
 /* ================= NAVIGATION ================= */
 function renderNavCats() {
   const cats = CATEGORIES.filter((c) => c !== "All");
-  $("#catDropdown").innerHTML = `<a href="#shop">All Products <small>${PRODUCTS.length}</small></a>` +
-    cats.map((c) => `<a href="${catLink(c)}">${CATEGORY_EMOJI[c] || "🧶"} ${escapeHTML(c)} <small>${PRODUCTS.filter((p) => p.category === c).length}</small></a>`).join("");
-  $("#footerCats").innerHTML = cats.map((c) => `<a href="${catLink(c)}">${escapeHTML(c)}</a>`).join("");
+  $("#catDropdown").innerHTML = `<a href="#shop">جميع المنتجات <small>${PRODUCTS.length}</small></a>` +
+    cats.map((c) => `<a href="${catLink(c)}">${CATEGORY_EMOJI[c] || "🧶"} ${escapeHTML(catName(c))} <small>${PRODUCTS.filter((p) => p.category === c).length}</small></a>`).join("");
+  $("#footerCats").innerHTML = cats.map((c) => `<a href="${catLink(c)}">${escapeHTML(catName(c))}</a>`).join("");
 }
 
 const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
@@ -240,7 +254,7 @@ function openSearch() {
 }
 function closeSearch() { $("#searchOverlay").hidden = true; }
 const matches = (p, q) =>
-  [p.name, p.category, p.desc, ...(p.options || [])].join(" ").toLowerCase().includes(q);
+  [p.name, p.category, catName(p.category), p.desc, ...(p.options || [])].join(" ").toLowerCase().includes(q);
 $("#openSearch").onclick = openSearch;
 $("#closeSearch").onclick = closeSearch;
 $("#searchOverlay").addEventListener("click", (e) => { if (e.target.id === "searchOverlay") closeSearch(); });
@@ -252,9 +266,9 @@ $("#searchInput").addEventListener("input", () => {
     ? hits.slice(0, 6).map((p) => `
       <a class="sr-item" href="#" data-sr="${p.id}">
         <img ${imgAttrs(p)} alt="">
-        <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.category)} · ${fmt(p.price)}</span></div>
-      </a>`).join("") + `<a class="sr-all" href="#shop/q/${encodeURIComponent(q)}">See all ${hits.length} result${hits.length > 1 ? "s" : ""} →</a>`
-    : `<p class="sr-empty">No products found for “${escapeHTML(q)}”</p>`;
+        <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(catName(p.category))} · ${fmt(p.price)}</span></div>
+      </a>`).join("") + `<a class="sr-all" href="#shop/q/${encodeURIComponent(q)}">عرض كل النتائج (${hits.length}) ←</a>`
+    : `<p class="sr-empty">لا توجد منتجات لـ «${escapeHTML(q)}»</p>`;
 });
 $("#searchResults").addEventListener("click", (e) => {
   const a = e.target.closest("[data-sr]");
@@ -289,7 +303,7 @@ const inRange = (price, r) => {
 function renderFilterCats() {
   $("#filterCats").innerHTML = CATEGORIES.filter((c) => c !== "All").map((c) => `
     <label class="f-check"><input type="checkbox" value="${escapeHTML(c)}" ${F.cats.has(c) ? "checked" : ""}>
-      ${escapeHTML(c)} <small>${PRODUCTS.filter((p) => p.category === c).length}</small></label>`).join("");
+      ${escapeHTML(catName(c))} <small>${PRODUCTS.filter((p) => p.category === c).length}</small></label>`).join("");
 }
 
 function syncFilterInputs() {
@@ -310,25 +324,25 @@ function applyShop() {
   const sort = $("#sort").value;
   if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
   if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
-  if (sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "ar"));
 
   $("#productGrid").innerHTML = list.map(productCard).join("");
   $("#emptyMsg").hidden = list.length > 0;
-  $("#shopCount").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
+  $("#shopCount").textContent = `عدد المنتجات: ${list.length}`;
 
-  const title = F.cats.size === 1 ? [...F.cats][0]
-    : q ? `Search: “${F.q}”`
+  const title = F.cats.size === 1 ? catName([...F.cats][0])
+    : q ? `بحث: «${F.q}»`
     : F.price ? PRICE_RANGES[F.price]
-    : F.sale ? "On Sale" : "All Products";
+    : F.sale ? "التخفيضات" : "جميع المنتجات";
   $("#shopTitle").textContent = title;
   $("#shopCrumb").textContent = title;
 
   const chips = [
-    ...[...F.cats].map((c) => `<button class="af-chip" data-unfilter="cat" data-val="${escapeHTML(c)}">${escapeHTML(c)} ✕</button>`),
+    ...[...F.cats].map((c) => `<button class="af-chip" data-unfilter="cat" data-val="${escapeHTML(c)}">${escapeHTML(catName(c))} ✕</button>`),
     F.price ? `<button class="af-chip" data-unfilter="price">${PRICE_RANGES[F.price]} ✕</button>` : "",
-    F.sale ? `<button class="af-chip" data-unfilter="sale">On sale ✕</button>` : "",
-    F.options ? `<button class="af-chip" data-unfilter="options">Colour options ✕</button>` : "",
-    F.q ? `<button class="af-chip" data-unfilter="q">“${escapeHTML(F.q)}” ✕</button>` : "",
+    F.sale ? `<button class="af-chip" data-unfilter="sale">عليه خصم ✕</button>` : "",
+    F.options ? `<button class="af-chip" data-unfilter="options">عدة ألوان ✕</button>` : "",
+    F.q ? `<button class="af-chip" data-unfilter="q">«${escapeHTML(F.q)}» ✕</button>` : "",
   ].join("");
   $("#activeFilters").innerHTML = chips;
   syncFilterInputs();
@@ -394,7 +408,7 @@ function addToCart(id, qty = 1, opt = "") {
   save(); renderCart();
   const b = $("#cartCount");
   b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
-  toast(`🌸 ${lineName(p, opt)} added to cart`);
+  toast(`🌸 تمت إضافة ${lineName(p, opt)} إلى السلة`);
 }
 function changeQty(key, d) {
   const line = cart.find((c) => lineKey(c) === key);
@@ -408,7 +422,7 @@ function renderCart() {
   const lines = cartLines();
   $("#cartCount").textContent = lines.reduce((s, c) => s + c.qty, 0);
   $("#cartSubtotal").textContent = fmt(subtotal());
-  $("#cartDelivery").textContent = delivery() === 0 && subtotal() ? "FREE" : fmt(delivery());
+  $("#cartDelivery").textContent = delivery() === 0 && subtotal() ? "مجاني" : fmt(delivery());
   $("#cartTotal").textContent = fmt(total());
   $("#checkoutBtn").disabled = !lines.length;
   $("#checkoutBtn").style.opacity = lines.length ? 1 : 0.5;
@@ -424,16 +438,16 @@ function renderCart() {
           <h4>${escapeHTML(p.name)}</h4>
           ${opt ? `<div class="opt">${escapeHTML(opt)}</div>` : ""}
           <div class="price">${fmt(p.price)}</div>
-          <button class="remove" data-remove="${key}">Remove</button>
+          <button class="remove" data-remove="${key}">إزالة</button>
         </div>
         <div class="qty sm">
-          <button data-dec="${key}" aria-label="Decrease">−</button>
+          <button data-dec="${key}" aria-label="إنقاص">−</button>
           <span>${qty}</span>
-          <button data-inc="${key}" aria-label="Increase">+</button>
+          <button data-inc="${key}" aria-label="زيادة">+</button>
         </div>
       </div>`;
     }).join("")
-    : `<div class="cart-empty"><span>🧺</span>Your cart is empty.<br>Let's find something lovely!</div>`;
+    : `<div class="cart-empty"><span>🧺</span>سلتك فارغة.<br>هيا نجد لك شيئًا جميلًا!</div>`;
 }
 
 function openCart() { $("#cartDrawer").classList.add("open"); $("#overlay").classList.add("show"); }
@@ -461,11 +475,11 @@ function openProduct(id) {
   const opts = pmProduct.options || [];
 
   $("#pmThumbs").innerHTML = photos.length > 1
-    ? photos.map((src, i) => `<button type="button" data-photo="${i}" aria-label="Photo ${i + 1}"><img ${imgAttrs(pmProduct, src)} alt=""></button>`).join("")
+    ? photos.map((src, i) => `<button type="button" data-photo="${i}" aria-label="الصورة ${i + 1}"><img ${imgAttrs(pmProduct, src)} alt=""></button>`).join("")
     : "";
   showPhoto(0);
 
-  $("#pmCat").textContent = pmProduct.category;
+  $("#pmCat").textContent = catName(pmProduct.category);
   $("#pmName").textContent = pmProduct.name;
   $("#pmPrice").innerHTML = priceHTML(pmProduct) + (onSale(pmProduct) ? ` <span class="tag tag-sale">-${discount(pmProduct)}%</span>` : "");
   $("#pmPrice").classList.toggle("sale", onSale(pmProduct));
@@ -482,8 +496,8 @@ function openProduct(id) {
   $("#pmCustom").href = customizeLink(pmProduct);
   $("#pmCustom").classList.toggle("btn-wa-solid", c);
   $("#pmNote").textContent = c
-    ? "🎨 This item is made to order — we'll confirm the details & price with you on WhatsApp."
-    : "🎨 Want different colours or a name added? Tap \"Customize on WhatsApp\".";
+    ? "🎨 هذا المنتج يُصنع حسب الطلب — سنؤكّد معك التفاصيل والسعر على واتساب."
+    : "🎨 تريد ألوانًا مختلفة أو إضافة اسم؟ اضغط على «خصّصه عبر واتساب».";
   updateWishUI();
   $("#productModal").hidden = false;
 }
@@ -499,9 +513,9 @@ $("#pmAdd").onclick = () => {
 /* ================= CHECKOUT ================= */
 const summaryHTML = (lines, sub, del, tot) =>
   lines.map(({ name, price, qty }) => `<div class="line"><span>${escapeHTML(name)} × ${qty}</span><span>${fmt(price * qty)}</span></div>`).join("") +
-  `<div class="line sub"><span>Subtotal</span><span>${fmt(sub)}</span></div>` +
-  `<div class="line sub"><span>Delivery</span><span>${del ? fmt(del) : "FREE"}</span></div>` +
-  `<div class="line total"><span>Total</span><span>${fmt(tot)}</span></div>`;
+  `<div class="line sub"><span>المجموع الفرعي</span><span>${fmt(sub)}</span></div>` +
+  `<div class="line sub"><span>التوصيل</span><span>${del ? fmt(del) : "مجاني"}</span></div>` +
+  `<div class="line total"><span>الإجمالي</span><span>${fmt(tot)}</span></div>`;
 
 const orderItems = () => cartLines().map(({ p, qty, opt }) => ({ id: p.id, name: lineName(p, opt), opt: opt || "", price: p.price, qty }));
 
@@ -584,7 +598,7 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
   };
 
   const btn = $("#placeOrderBtn");
-  btn.disabled = true; btn.textContent = "Confirming…";
+  btn.disabled = true; btn.textContent = "جارٍ التأكيد…";
   $("#orderError").hidden = true;
 
   try {
@@ -600,18 +614,21 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
     $("#successPhone").textContent = order.phone;
     $("#successSummary").innerHTML =
       summaryHTML(order.items, order.subtotal, order.delivery, order.total) +
-      `<div class="line sub"><span>Paid via ${escapeHTML(order.payment)}</span><span>TID ${escapeHTML(order.tid)}</span></div>`;
+      `<div class="line sub"><span>الدفع عبر ${escapeHTML(order.payment)}</span><span>رقم العملية <bdi>${escapeHTML(order.tid)}</bdi></span></div>`;
     $("#demoWarning").hidden = !demo;
     $("#successModal").hidden = false;
   } catch (err) {
     const m = String((err && err.message) || "");
-    $("#orderError").textContent = /too many orders|very busy|not available|invalid/i.test(m)
-      ? "Sorry — " + m.replace(/^invalid/i, "please check your") + "."
-      : "Sorry, your order couldn't be placed. Please check your internet and try again.";
+    $("#orderError").textContent =
+      /too many orders/i.test(m) ? "عذرًا — تم إرسال طلبات كثيرة. يرجى المحاولة بعد قليل."
+      : /very busy/i.test(m) ? "عذرًا — الخدمة مشغولة جدًا الآن. يرجى المحاولة بعد قليل."
+      : /not available/i.test(m) ? "عذرًا — بعض المنتجات في سلتك غير متوفرة حاليًا."
+      : /invalid/i.test(m) ? "عذرًا — يرجى التحقق من بياناتك والمحاولة مرة أخرى."
+      : "عذرًا، تعذّر إتمام طلبك. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.";
     $("#orderError").hidden = false;
     console.error(err);
   } finally {
-    btn.disabled = false; btn.textContent = "Confirm Order";
+    btn.disabled = false; btn.textContent = "تأكيد الطلب";
   }
 });
 
@@ -619,21 +636,21 @@ $("#checkoutForm").addEventListener("submit", async (e) => {
 function renderMyOrders() {
   const orders = load("misaOrders");
   $("#myOrders").innerHTML = orders.length
-    ? `<div class="my-orders"><h4>Your recent orders on this device</h4>` +
+    ? `<div class="my-orders"><h4>طلباتك الأخيرة على هذا الجهاز</h4>` +
       orders.map((o) => `
         <div class="mo-item">
-          <div><strong>${escapeHTML(o.id)}</strong><br><span class="note">${escapeHTML(o.date)} · ${o.items.length} item${o.items.length > 1 ? "s" : ""} · ${fmt(o.total)}</span></div>
-          <button class="btn btn-ghost sm" data-track="${escapeHTML(o.id)}">Track</button>
+          <div><strong dir="ltr">${escapeHTML(o.id)}</strong><br><span class="note"><bdi>${escapeHTML(o.date)}</bdi> · ${countLabel(o.items.length, "منتج واحد", "منتجات")} · ${fmt(o.total)}</span></div>
+          <button class="btn btn-ghost sm" data-track="${escapeHTML(o.id)}">تتبّع</button>
         </div>`).join("") + `</div>`
     : "";
 }
-const trackLink = (id) => waLink(`Assalam o Alaikum! 📦 Please share the status of my order *${id}*. Thank you!`);
+const trackLink = (id) => waLink(`السلام عليكم! 📦 أرجو إرسال حالة طلبي رقم *${id}*. شكرًا لكم!`);
 const ORDER_STATUS = {
-  new:        { label: "Order received",   icon: "🧾", step: 1, text: "We've received your order and will verify your payment shortly." },
-  verified:   { label: "Payment verified", icon: "✅", step: 2, text: "Your payment is confirmed — your order is being handmade with love." },
-  dispatched: { label: "Dispatched",       icon: "🚚", step: 3, text: "Your parcel is on its way!" },
-  delivered:  { label: "Delivered",        icon: "🎁", step: 4, text: "Your order has been delivered. Enjoy! 🌸" },
-  cancelled:  { label: "Cancelled",        icon: "❌", step: 0, text: "This order was cancelled. Please contact us on WhatsApp if you have questions." },
+  new:        { label: "تم استلام الطلب", icon: "🧾", step: 1, text: "استلمنا طلبك وسنتحقق من الدفع قريبًا." },
+  verified:   { label: "تم تأكيد الدفع",  icon: "✅", step: 2, text: "تم تأكيد الدفع — طلبك يُصنع الآن يدويًا بكل حب." },
+  dispatched: { label: "تم الشحن",        icon: "🚚", step: 3, text: "طردك في الطريق إليك!" },
+  delivered:  { label: "تم التوصيل",      icon: "🎁", step: 4, text: "تم توصيل طلبك. نتمنى أن ينال إعجابك! 🌸" },
+  cancelled:  { label: "ملغى",            icon: "❌", step: 0, text: "تم إلغاء هذا الطلب. تواصل معنا على واتساب إذا كان لديك أي سؤال." },
 };
 
 $("#trackForm").addEventListener("submit", async (e) => {
@@ -642,20 +659,20 @@ $("#trackForm").addEventListener("submit", async (e) => {
   const phone = e.target.elements.phone.value.trim();
   if (!id || !phone) return;
   const btn = $("#trackBtn");
-  btn.disabled = true; btn.textContent = "Checking…";
+  btn.disabled = true; btn.textContent = "جارٍ البحث…";
   let res;
   try {
     res = ONLINE() ? await shopDb().rpc("track_order", { p_order_no: id, p_phone: phone })
                    : await createLocalClient().rpc("track_order", { p_order_no: id, p_phone: phone });
   } catch (err) { res = { error: err }; }
-  btn.disabled = false; btn.textContent = "Track Order";
+  btn.disabled = false; btn.textContent = "تتبّع الطلب";
 
   const o = res && !res.error && res.data && res.data[0];
   if (!o) {
     $("#trackResult").innerHTML = `
       <div class="track-status none">
-        <p><strong>${res && res.error ? "Couldn't check right now." : "No order found"}</strong> — please check the order number and phone number.</p>
-        <a class="btn btn-wa sm" href="${trackLink(id)}" target="_blank" rel="noopener">💬 Ask us on WhatsApp</a>
+        <p><strong>${res && res.error ? "تعذّر التحقق الآن." : "لم يتم العثور على الطلب"}</strong> — يرجى التحقق من رقم الطلب ورقم الهاتف.</p>
+        <a class="btn btn-wa sm" href="${trackLink(id)}" target="_blank" rel="noopener">💬 اسألنا على واتساب</a>
       </div>`;
     return;
   }
@@ -663,10 +680,10 @@ $("#trackForm").addEventListener("submit", async (e) => {
   const steps = ["new", "verified", "dispatched", "delivered"];
   $("#trackResult").innerHTML = `
     <div class="track-status ${o.status}">
-      <div class="ts-head"><span class="ts-icon">${s.icon}</span><div><strong>${s.label}</strong><p class="note">Order ${escapeHTML(o.order_no)} · ${new Date(o.created_at).toLocaleDateString("en-PK")} · ${o.item_count} item${o.item_count > 1 ? "s" : ""} · ${fmt(o.total)}</p></div></div>
+      <div class="ts-head"><span class="ts-icon">${s.icon}</span><div><strong>${s.label}</strong><p class="note">الطلب <bdi>${escapeHTML(o.order_no)}</bdi> · <bdi>${new Date(o.created_at).toLocaleDateString("en-PK")}</bdi> · ${countLabel(o.item_count, "منتج واحد", "منتجات")} · ${fmt(o.total)}</p></div></div>
       ${o.status === "cancelled" ? "" : `<ol class="ts-steps">${steps.map((k, i) => `<li class="${i < s.step ? "done" : ""}">${ORDER_STATUS[k].label}</li>`).join("")}</ol>`}
       <p>${s.text}</p>
-      <a class="btn btn-wa sm" href="${trackLink(o.order_no)}" target="_blank" rel="noopener">💬 Questions? WhatsApp us</a>
+      <a class="btn btn-wa sm" href="${trackLink(o.order_no)}" target="_blank" rel="noopener">💬 لديك سؤال؟ راسلنا على واتساب</a>
     </div>`;
 });
 $("#myOrders").addEventListener("click", (e) => {
@@ -684,14 +701,14 @@ $("#customForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   const msg =
-`🧶 *Custom Order Request* 🧶
+`🧶 *طلب منتج مخصّص* 🧶
 
-*Name:* ${f.name}
-*Product:* ${f.type}
-*Details:* ${f.details}${f.date ? `\n*Needed by:* ${f.date}` : ""}`;
+*الاسم:* ${f.name}
+*المنتج:* ${f.type}
+*التفاصيل:* ${f.details}${f.date ? `\n*مطلوب قبل:* ${f.date}` : ""}`;
   window.open(waLink(msg), "_blank");
   e.target.reset();
-  toast("🧶 Opening WhatsApp…");
+  toast("🧶 جارٍ فتح واتساب…");
 });
 
 /* ================= COPY PAYMENT NUMBER ================= */
@@ -706,9 +723,9 @@ document.addEventListener("click", async (e) => {
     document.execCommand("copy"); t.remove();
   }
   const old = b.textContent;
-  b.textContent = "Copied ✓";
+  b.textContent = "تم النسخ ✓";
   setTimeout(() => (b.textContent = old), 1500);
-  toast("📋 Number copied: " + num);
+  toast("📋 تم نسخ الرقم: " + num);
 });
 
 /* ================= GLOBAL CLICKS ================= */
@@ -745,7 +762,7 @@ $("#closeCart").onclick = closeOverlays;
 $("#overlay").onclick = closeOverlays;
 $("#checkoutBtn").onclick = openCheckout;
 
-const hello = waLink("Assalam o Alaikum! I'd like to know more about Misa Bloom Studio products 🌸");
+const hello = waLink("السلام عليكم! أرغب في معرفة المزيد عن منتجات Misa Bloom Studio 🌸");
 ["#waFloat", "#waContact", "#waSocial"].forEach((s) => ($(s).href = hello));
 
 /* ================= PAGES (router) =================
@@ -753,14 +770,14 @@ const hello = waLink("Assalam o Alaikum! I'd like to know more about Misa Bloom 
    #shop/cat/Bags · #shop/price/0-499 · #shop/q/rose
    A link to an element inside a page (e.g. #payment) opens that page. */
 const PAGE_TITLES = {
-  home: "Misa Bloom Studio | Handmade Crochet Pakistan",
-  shop: "Shop | Misa Bloom Studio",
-  custom: "Custom Order | Misa Bloom Studio",
-  how: "How to Order | Misa Bloom Studio",
-  faq: "FAQ | Misa Bloom Studio",
-  contact: "Contact | Misa Bloom Studio",
-  track: "Track Order | Misa Bloom Studio",
-  wishlist: "Wishlist | Misa Bloom Studio",
+  home: "Misa Bloom Studio | كروشيه مصنوع يدويًا في باكستان",
+  shop: "المتجر | Misa Bloom Studio",
+  custom: "طلب مخصّص | Misa Bloom Studio",
+  how: "طريقة الطلب | Misa Bloom Studio",
+  faq: "الأسئلة الشائعة | Misa Bloom Studio",
+  contact: "تواصل معنا | Misa Bloom Studio",
+  track: "تتبّع الطلب | Misa Bloom Studio",
+  wishlist: "المفضلة | Misa Bloom Studio",
 };
 const pageSections = $$("[data-page]");
 
@@ -831,7 +848,7 @@ $("#announceTrack").innerHTML += $("#announceTrack").innerHTML;
   CATEGORIES = buildCategories(PRODUCTS);
   renderNavCats(); renderFilterCats(); renderHome();
   showPage();
-  if (SUPABASE_READY) $("#productGrid").innerHTML = `<p class="loading">Loading products… 🧶</p>`;
+  if (SUPABASE_READY) $("#productGrid").innerHTML = `<p class="loading">جارٍ تحميل المنتجات… 🧶</p>`;
   PRODUCTS = await loadProducts();
   CATEGORIES = buildCategories(PRODUCTS);
   cart = load("misaCart").filter(validLine); // drop items that no longer exist
