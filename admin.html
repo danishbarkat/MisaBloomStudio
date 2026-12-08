@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Misa Bloom Studio</title>
+<link rel="icon" href="images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="admin.css?v=10">
+</head>
+<body class="admin">
+
+<!-- ============ LOGIN ============ -->
+<main class="login-wrap" id="loginView">
+  <form class="login-card card" id="loginForm" autocomplete="on">
+    <img src="images/logo.jpg" alt="Misa Bloom Studio" class="login-logo">
+    <h1>Admin Login</h1>
+    <p class="note">Misa Bloom Studio — manage products & photos</p>
+
+    <div class="setup-warning" id="localBanner" hidden>
+      💻 <strong>Local mode:</strong> changes are saved in this browser.
+      Use “Download products.js” after editing to update the website for everyone.
+    </div>
+
+    <label>Username
+      <input name="username" id="username" required autocomplete="username" placeholder="shariqahmed.nizam">
+    </label>
+    <label>Password
+      <div class="pw-wrap">
+        <input name="password" id="password" type="password" required autocomplete="current-password">
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">👁</button>
+      </div>
+    </label>
+    <p class="form-error" id="loginError" hidden></p>
+    <button class="btn btn-primary full" type="submit" id="loginBtn">Log in</button>
+    <a href="index.html" class="back-link">← Back to shop</a>
+  </form>
+</main>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashView" hidden>
+  <header class="admin-bar">
+    <a href="index.html" class="logo" target="_blank" rel="noopener">
+      <img class="logo-img" src="images/logo.jpg" alt="">
+      <span>Misa Bloom <em>Admin</em></span>
+    </a>
+    <div class="admin-bar-right">
+      <span class="who" id="whoAmI"></span>
+      <a class="btn btn-ghost sm" href="index.html" target="_blank" rel="noopener">View Shop ↗</a>
+      <button class="btn btn-ghost sm" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button class="tab active" data-tab="orders">🧾 Orders <span class="tab-badge" id="newBadge" hidden>0</span></button>
+      <button class="tab" data-tab="products">📦 Products</button>
+    </nav>
+
+    <!-- ============ ORDERS ============ -->
+    <div id="ordersView">
+      <div class="orders-local card" id="ordersLocalNote" hidden>
+        💻 <strong>Local mode:</strong> only orders placed in <em>this browser</em> appear here.
+        To receive orders from every customer's phone, connect Supabase (see <code>ADMIN-SETUP.md</code>).
+      </div>
+      <div class="stats">
+        <div class="stat card"><strong id="oNew">0</strong><span>New (to verify)</span></div>
+        <div class="stat card"><strong id="oToday">0</strong><span>Orders today</span></div>
+        <div class="stat card"><strong id="oCount">0</strong><span>Total orders</span></div>
+        <div class="stat card"><strong id="oRevenue">Rs. 0</strong><span>Sales (not cancelled)</span></div>
+      </div>
+      <div class="status-chips" id="statusChips"></div>
+      <div class="admin-tools">
+        <input type="search" id="orderSearch" placeholder="Search order no., name, phone, city or TID…">
+        <button class="btn btn-ghost" id="refreshOrders">↻ Refresh</button>
+      </div>
+      <div class="order-list" id="orderList"></div>
+      <p class="empty" id="ordersEmpty" hidden>No orders yet. New orders from checkout will appear here 🌸</p>
+    </div>
+
+    <!-- ============ PRODUCTS ============ -->
+    <div id="productsView" hidden>
+    <div class="stats">
+      <div class="stat card"><strong id="statTotal">0</strong><span>Products</span></div>
+      <div class="stat card"><strong id="statActive">0</strong><span>Visible in shop</span></div>
+      <div class="stat card"><strong id="statHidden">0</strong><span>Hidden</span></div>
+      <div class="stat card"><strong id="statCats">0</strong><span>Categories</span></div>
+    </div>
+
+    <div class="local-panel card" id="localPanel" hidden>
+      <div>
+        <strong>💻 Local mode — changes are saved in this browser only</strong>
+        <p class="note">The shop in <em>this</em> browser already shows your changes. To update the website for <strong>all customers</strong>:
+          click <strong>Download products.js</strong> and replace the <code>products.js</code> file in your website folder.</p>
+      </div>
+      <div class="local-actions">
+        <button class="btn btn-primary" id="publishBtn">⬇️ Download products.js</button>
+        <button class="btn btn-ghost sm" id="resetBtn">↩️ Reset</button>
+      </div>
+    </div>
+
+    <div class="import-banner card" id="importBanner" hidden>
+      <div>
+        <strong>Your database is empty.</strong>
+        <p class="note">Import the products that are currently on your website (with their photos) so you can edit them here.</p>
+      </div>
+      <button class="btn btn-primary" id="importBtn">Import current products</button>
+    </div>
+
+    <div class="admin-tools">
+      <input type="search" id="adminSearch" placeholder="Search products…">
+      <select id="adminCat"><option value="">All categories</option></select>
+      <button class="btn btn-primary" id="addBtn">＋ Add Product</button>
+    </div>
+
+    <div class="admin-list" id="adminList"></div>
+    <p class="empty" id="adminEmpty" hidden>No products yet. Click “Add Product” to create your first one 🌸</p>
+    </div><!-- /productsView -->
+  </main>
+</div>
+
+<!-- ============ PRODUCT FORM ============ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-box edit-box">
+    <button class="icon-btn close" id="editClose" aria-label="Close">✕</button>
+    <h3 id="editTitle">Add Product</h3>
+    <form id="editForm" class="edit-form">
+      <div class="photos-field">
+        <span class="field-label">Photos <small>(first photo = shop card photo)</small></span>
+        <div class="photo-grid" id="photoGrid"></div>
+        <label class="upload-btn" id="uploadLabel">
+          <input type="file" id="photoInput" accept="image/*" multiple hidden>
+          📷 Add photos
+        </label>
+        <p class="note" id="uploadStatus"></p>
+      </div>
+
+      <label>Product name *<input name="name" required maxlength="80" placeholder="e.g. Rose Keychain"></label>
+      <div class="two">
+        <label>Category *
+          <input name="category" required list="catList" maxlength="40" placeholder="e.g. Key Chains">
+          <datalist id="catList"></datalist>
+        </label>
+        <label>Price (Rs.) *<input name="price" type="number" min="0" step="1" required placeholder="e.g. 599"></label>
+      </div>
+      <label>Original price — for SALE <small>(optional: shown crossed out, e.g. <s>Rs. 799</s>)</small>
+        <input name="old_price" type="number" min="0" step="1" placeholder="leave empty if not on sale">
+      </label>
+      <div class="two">
+        <label>Badge <small>(optional)</small><input name="tag" maxlength="20" placeholder="e.g. New, Bestseller"></label>
+        <label>Sort order <small>(smaller = first)</small><input name="sort_order" type="number" step="1" value="0"></label>
+      </div>
+      <label>Description<textarea name="description" rows="3" maxlength="600" placeholder="Describe the product…"></textarea></label>
+      <label>Colour / design options <small>(comma separated, leave empty if none)</small>
+        <input name="options" placeholder="e.g. Pink, Purple, Red">
+      </label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="active" checked> Show in shop</label>
+        <label class="check"><input type="checkbox" name="custom"> Custom order only (WhatsApp, no cart)</label>
+      </div>
+
+      <p class="form-error" id="editError" hidden></p>
+      <div class="edit-actions">
+        <button type="button" class="btn btn-ghost" id="editCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="config.js?v=10"></script>
+<script src="products.js?v=10"></script>
+<script src="local-store.js?v=10"></script>
+<script src="admin.js?v=10"></script>
+</body>
+</html>

@@ -1,14 +1,562 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo Misa.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MisaBloom Studio — Handmade Crochet Bouquets, Bags & Quran Covers</title>
-    <meta name="description" content="MisaBloom Studio — handmade crochet bouquets, macrame bags, gajra and Quran covers, made with love. Order via WhatsApp." />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Misa Bloom Studio | Handmade Crochet Pakistan</title>
+<meta name="description" content="Handmade crochet products by Misa Bloom Studio — key chains, flower bouquets, gajray, bags, hair clips & bands and Quran covers. Delivery all over Pakistan. Customization available.">
+<link rel="icon" href="images/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+
+<!-- ================= ANNOUNCEMENT BAR ================= -->
+<div class="announce" aria-label="Announcements">
+  <div class="announce-track" id="announceTrack">
+    <span>🚚 Delivery all over Pakistan</span>
+    <span>🧶 100% Handmade with love</span>
+    <span>🎨 Customization available — your colours, your style</span>
+    <span>💳 Pay easily via EasyPaisa & JazzCash</span>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="top">
+  <div class="header-main">
+    <div class="h-left">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="icon-btn" id="openSearch" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <a href="#track" class="util-link hide-sm">📦 Track Order</a>
+    </div>
+
+    <a href="#home" class="logo">
+      <img class="logo-img" src="images/logo.jpg" alt="Misa Bloom Studio logo">
+      <span class="logo-text">Misa Bloom <em>Studio</em></span>
+    </a>
+
+    <div class="h-right">
+      <a href="#wishlist" class="icon-btn" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="badge" id="wishCount" hidden>0</span>
+      </a>
+      <button class="icon-btn" id="openCart" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- main navigation (becomes a slide-out drawer on mobile) -->
+  <nav class="main-nav" id="nav" aria-label="Main menu">
+    <div class="nav-head">
+      <strong>Menu</strong>
+      <button class="icon-btn" id="closeMenu" aria-label="Close menu">✕</button>
+    </div>
+    <ul class="nav-list">
+      <li><a href="#home" data-nav="home">Home</a></li>
+      <li class="has-drop">
+        <a href="#shop" data-nav="shop">Shop <span class="caret">▾</span></a>
+        <div class="dropdown" id="catDropdown"></div>
+      </li>
+      <li class="has-drop">
+        <a href="#shop/price/0-499" data-nav="price">Shop by Price <span class="caret">▾</span></a>
+        <div class="dropdown">
+          <a href="#shop/price/0-499">Under Rs. 500</a>
+          <a href="#shop/price/500-999">Rs. 500 – 999</a>
+          <a href="#shop/price/1000-2999">Rs. 1,000 – 2,999</a>
+          <a href="#shop/price/3000-">Rs. 3,000 & above</a>
+        </div>
+      </li>
+      <li><a href="#custom" data-nav="custom" class="nav-hot">Custom Order</a></li>
+      <li><a href="#how" data-nav="how">How to Order</a></li>
+      <li><a href="#faq" data-nav="faq">FAQ</a></li>
+      <li><a href="#contact" data-nav="contact">Contact</a></li>
+      <li class="show-sm"><a href="#track" data-nav="track">📦 Track Order</a></li>
+      <li class="show-sm"><a href="#wishlist" data-nav="wishlist">❤ Wishlist</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ================= SEARCH OVERLAY ================= -->
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-box">
+    <form id="searchForm" class="search-form">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="searchInput" placeholder="Search key chains, bouquets, gajray…" autocomplete="off" aria-label="Search products">
+      <button type="button" class="icon-btn" id="closeSearch" aria-label="Close search">✕</button>
+    </form>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ================= HOME ================= -->
+<section class="hero-slider" data-page="home" aria-label="Featured collections">
+  <div class="slides" id="slides">
+    <div class="slide active" style="--bg:#fbe4e8">
+      <div class="slide-text">
+        <span class="eyebrow">Never fades · Always blooms</span>
+        <h1>Handmade <span class="accent">Bouquets</span> that last forever</h1>
+        <p>Crochet roses wrapped with love — the perfect gift for birthdays & special days.</p>
+        <a href="#shop/cat/Bouquets" class="btn btn-primary">Shop Bouquets</a>
+      </div>
+      <div class="slide-img"><img src="images/bouquet-pink.jpg" alt="Pink crochet bucket bouquet"></div>
+    </div>
+    <div class="slide" style="--bg:#f3ece2">
+      <div class="slide-text">
+        <span class="eyebrow">Mehndi · Wedding · Eid</span>
+        <h1>Crochet <span class="accent">Gajray</span> for every celebration</h1>
+        <p>A traditional touch, handmade to stay beautiful — beautifully gift boxed.</p>
+        <a href="#shop/cat/Gajray" class="btn btn-primary">Shop Gajray</a>
+      </div>
+      <div class="slide-img"><img src="images/gajray-floral-box.jpg" alt="Crochet floral gajray in a gift box"></div>
+    </div>
+    <div class="slide" style="--bg:#e5e9f4">
+      <div class="slide-text">
+        <span class="eyebrow">New · Premium</span>
+        <h1>Timeless <span class="accent">Macrame Bags</span></h1>
+        <p>Handcrafted with premium threads and luxe gold-tone details.</p>
+        <a href="#shop/cat/Bags" class="btn btn-primary">Shop Bags</a>
+      </div>
+      <div class="slide-img"><img src="images/bag-macrame-navy.jpg" alt="Navy macrame chain bag"></div>
+    </div>
+    <div class="slide" style="--bg:#fdf0d9">
+      <div class="slide-text">
+        <span class="eyebrow">Cute · Colourful · Unique</span>
+        <h1>Key Chains <span class="accent">from Rs. 400</span></h1>
+        <p>Roses, bows, bunnies, butterflies & more — little gifts, big smiles.</p>
+        <a href="#shop/cat/Key Chains" class="btn btn-primary">Shop Key Chains</a>
+      </div>
+      <div class="slide-img"><img src="images/keychain-bunny.jpg" alt="Crochet bunny key chain"></div>
+    </div>
+  </div>
+  <button class="slide-arrow prev" id="slidePrev" aria-label="Previous slide">‹</button>
+  <button class="slide-arrow next" id="slideNext" aria-label="Next slide">›</button>
+  <div class="slide-dots" id="slideDots"></div>
+</section>
+
+<section class="cat-circles-wrap" data-page="home">
+  <div class="section-head"><h2>Shop by Category</h2></div>
+  <div class="cat-circles" id="catCircles"></div>
+</section>
+
+<section class="rail-section" data-page="home">
+  <div class="rail-head">
+    <h2>Best Sellers & New Arrivals</h2>
+    <div class="rail-nav">
+      <a href="#shop" class="view-all">View all →</a>
+      <button class="rail-btn" data-rail="railFeatured" data-dir="-1" aria-label="Scroll left">‹</button>
+      <button class="rail-btn" data-rail="railFeatured" data-dir="1" aria-label="Scroll right">›</button>
+    </div>
+  </div>
+  <div class="rail" id="railFeatured"></div>
+</section>
+
+<section class="price-tiles-wrap" data-page="home">
+  <div class="section-head"><h2>Shop by Budget</h2></div>
+  <div class="price-tiles">
+    <a href="#shop/price/0-499" class="price-tile t1"><small>Under</small><strong>Rs. 500</strong><span>Shop now →</span></a>
+    <a href="#shop/price/500-999" class="price-tile t2"><small>Rs. 500 to</small><strong>Rs. 999</strong><span>Shop now →</span></a>
+    <a href="#shop/price/1000-2999" class="price-tile t3"><small>Rs. 1,000 to</small><strong>Rs. 2,999</strong><span>Shop now →</span></a>
+    <a href="#shop/price/3000-" class="price-tile t4"><small>Premium</small><strong>Rs. 3,000+</strong><span>Shop now →</span></a>
+  </div>
+</section>
+
+<section class="promo" data-page="home">
+  <div class="promo-inner">
+    <div class="promo-text">
+      <span class="eyebrow light">Made just for you</span>
+      <h2>Want your own colours, name or a bulk order?</h2>
+      <p>Weddings, mehndi, birthdays, Eid gifts — tell us your idea and we'll crochet it for you.</p>
+      <a href="#custom" class="btn btn-light">Start a Custom Order →</a>
+    </div>
+    <div class="promo-img"><img src="images/gajra-hand.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="rail-section" data-page="home">
+  <div class="rail-head">
+    <h2>Key Chains</h2>
+    <div class="rail-nav">
+      <a href="#shop/cat/Key Chains" class="view-all">View all →</a>
+      <button class="rail-btn" data-rail="railKeychains" data-dir="-1" aria-label="Scroll left">‹</button>
+      <button class="rail-btn" data-rail="railKeychains" data-dir="1" aria-label="Scroll right">›</button>
+    </div>
+  </div>
+  <div class="rail" id="railKeychains"></div>
+</section>
+
+<section class="trust" data-page="home">
+  <div class="trust-item"><span>🧶</span><div><strong>100% Handmade</strong><p>Each piece crafted by hand</p></div></div>
+  <div class="trust-item"><span>🚚</span><div><strong>Nationwide Delivery</strong><p>All over Pakistan</p></div></div>
+  <div class="trust-item"><span>🎨</span><div><strong>Customizable</strong><p>Your colours, your style</p></div></div>
+  <div class="trust-item"><span>💳</span><div><strong>Easy Payment</strong><p>EasyPaisa & JazzCash</p></div></div>
+</section>
+
+<section class="insta" data-page="home">
+  <div class="insta-inner">
+    <div>
+      <span class="eyebrow light">Join our family</span>
+      <h2>Follow us on Instagram</h2>
+      <p>See new arrivals, behind-the-scenes reels and real customer reviews in our highlights.</p>
+    </div>
+    <a class="btn btn-light" href="https://www.instagram.com/misa.bloomstudio/" target="_blank" rel="noopener">@misa.bloomstudio →</a>
+  </div>
+</section>
+
+<!-- ================= SHOP ================= -->
+<section class="shop" id="shop" data-page="shop">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span id="shopCrumb">All Products</span></nav>
+  <div class="shop-top">
+    <h1 id="shopTitle">All Products</h1>
+    <p class="note" id="shopCount"></p>
+  </div>
+
+  <div class="shop-layout">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="filters-head">
+        <strong>Filters</strong>
+        <button class="icon-btn" id="closeFilters" aria-label="Close filters">✕</button>
+      </div>
+      <div class="f-group">
+        <h4>Category</h4>
+        <div id="filterCats"></div>
+      </div>
+      <div class="f-group">
+        <h4>Price</h4>
+        <label class="f-check"><input type="radio" name="price" value=""> Any price</label>
+        <label class="f-check"><input type="radio" name="price" value="0-499"> Under Rs. 500</label>
+        <label class="f-check"><input type="radio" name="price" value="500-999"> Rs. 500 – 999</label>
+        <label class="f-check"><input type="radio" name="price" value="1000-2999"> Rs. 1,000 – 2,999</label>
+        <label class="f-check"><input type="radio" name="price" value="3000-"> Rs. 3,000 & above</label>
+      </div>
+      <div class="f-group">
+        <h4>Other</h4>
+        <label class="f-check"><input type="checkbox" id="fSale"> On sale</label>
+        <label class="f-check"><input type="checkbox" id="fOptions"> Colour options available</label>
+      </div>
+      <button class="btn btn-ghost full" id="clearFilters">Clear all filters</button>
+      <button class="btn btn-primary full show-sm" id="applyFilters">Show results</button>
+    </aside>
+
+    <div class="shop-main">
+      <div class="shop-tools">
+        <button class="btn btn-ghost sm show-sm" id="openFilters">⚙ Filters</button>
+        <div class="active-filters" id="activeFilters"></div>
+        <div class="tool-right">
+          <input type="search" id="search" placeholder="Search in shop…" aria-label="Search products">
+          <select id="sort" aria-label="Sort products">
+            <option value="featured">Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="az">Name: A – Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="productGrid"></div>
+      <p class="empty" id="emptyMsg" hidden>No products found. Try another filter 🌸</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CUSTOM ORDER ================= -->
+<section class="custom" id="custom" data-page="custom">
+  <div class="custom-text">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>Custom Order</span></nav>
+    <span class="eyebrow">Made to order · via WhatsApp</span>
+    <h1>Dreaming of something special?</h1>
+    <p>Pick your colours, size, name or design — we'll crochet it just for you. Custom orders are discussed and confirmed with you on WhatsApp so every detail is perfect.</p>
+    <ul class="ticks">
+      <li>Choose any colour combination</li>
+      <li>Add names or initials</li>
+      <li>Bulk orders for weddings, mehndi & events</li>
+    </ul>
+  </div>
+  <form class="custom-form card" id="customForm">
+    <h3>Request a Custom Order</h3>
+    <label>Your Name<input name="name" required placeholder="e.g. Ayesha"></label>
+    <label>What would you like?
+      <select name="type" required>
+        <option value="">Select a product type</option>
+        <option>Key Chain</option>
+        <option>Bouquet</option>
+        <option>Hair Clips / Bands</option>
+        <option>Gajray</option>
+        <option>Bag</option>
+        <option>Quran Cover</option>
+        <option>Something else</option>
+      </select>
+    </label>
+    <label>Colours & details<textarea name="details" rows="3" required placeholder="Colours, size, name, occasion…"></textarea></label>
+    <label>Needed by (optional)<input name="date" type="date"></label>
+    <button class="btn btn-primary full" type="submit">Send Request on WhatsApp</button>
+  </form>
+</section>
+
+<!-- ================= HOW TO ORDER ================= -->
+<section class="how" id="how" data-page="how">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>How to Order</span></nav>
+  <div class="section-head">
+    <span class="eyebrow">Simple & easy</span>
+    <h1>How to Order</h1>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h4>Pick your favourites</h4><p>Browse the collection and add items to your cart.</p></div>
+    <div class="step"><div class="num">2</div><h4>Pay online</h4><p>Send the total to our EasyPaisa or JazzCash and note your Transaction ID.</p></div>
+    <div class="step"><div class="num">3</div><h4>Order confirmed</h4><p>Enter your details & Transaction ID — your order is confirmed instantly with an order number.</p></div>
+    <div class="step"><div class="num">4</div><h4>Receive with love</h4><p>Your handmade order is delivered anywhere in Pakistan.</p></div>
+  </div>
+  <p class="custom-hint">🎨 Want custom colours, names or a bulk order? <a href="#custom">Customize on WhatsApp →</a></p>
+
+  <div class="pay-box" id="payment">
+    <div class="pay-text">
+      <span class="eyebrow">Payment methods</span>
+      <h3>Pay easily via EasyPaisa or JazzCash</h3>
+      <p>Send your payment to the number below, then enter the Transaction ID at checkout — your order is confirmed right away.</p>
+    </div>
+    <div class="pay-methods">
+      <div class="pay-card">
+        <span class="pay-logo ep">EasyPaisa</span>
+        <strong>0312-6691321</strong>
+        <button class="copy-btn" data-copy="03126691321">Copy number</button>
+      </div>
+      <div class="pay-card">
+        <span class="pay-logo jc">JazzCash</span>
+        <strong>0312-6691321</strong>
+        <button class="copy-btn" data-copy="03126691321">Copy number</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="faq" id="faq" data-page="faq">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>FAQ</span></nav>
+  <div class="section-head">
+    <span class="eyebrow">Questions?</span>
+    <h1>Frequently Asked</h1>
+  </div>
+  <div class="faq-list">
+    <details><summary>Do you deliver all over Pakistan?</summary><p>Yes! We deliver to every city in Pakistan. Delivery charges are shown in your cart at checkout.</p></details>
+    <details><summary>Can I customize colours or design?</summary><p>Absolutely. Most products can be made in your choice of colours. Use the Custom Order form or message us on WhatsApp.</p></details>
+    <details><summary>How long does a handmade order take?</summary><p>Since every piece is made by hand, timing depends on the product. We'll contact you on your phone number with the dispatch details.</p></details>
+    <details><summary>How do I pay?</summary><p>We accept <strong>EasyPaisa</strong> and <strong>JazzCash</strong> on <strong>0312-6691321</strong>. At checkout you'll see your total including delivery — send the payment, enter your Transaction ID and your order is confirmed instantly.</p></details>
+    <details><summary>How can I track my order?</summary><p>Open <a href="#track">Track Order</a>, enter your order number (e.g. MB-261120-AB12) and we'll send you the latest status on WhatsApp.</p></details>
+    <details><summary>Can I order a customized product?</summary><p>Yes! Customized items (your colours, names, bulk orders) are discussed and confirmed with you on WhatsApp so we get every detail right.</p></details>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact" data-page="contact">
+  <div class="contact-card card">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>Contact</span></nav>
+    <h1>Let's talk 💌</h1>
+    <p>Questions, bulk orders or gift ideas — we'd love to hear from you.</p>
+    <div class="contact-links">
+      <a class="btn btn-primary" id="waContact" href="#" target="_blank" rel="noopener">💬 WhatsApp 0336-8978631</a>
+      <a class="btn btn-ghost" href="https://www.instagram.com/misa.bloomstudio/" target="_blank" rel="noopener">📸 Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRACK ORDER ================= -->
+<section class="track" id="track" data-page="track">
+  <div class="track-card card">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>Track Order</span></nav>
+    <h1>📦 Track Your Order</h1>
+    <p class="note">Enter your order number (from the confirmation screen) and the phone number you used at checkout.</p>
+    <form id="trackForm" class="track-form">
+      <input name="order" required placeholder="Order no. e.g. MB-261120-AB12" aria-label="Order number">
+      <input name="phone" type="tel" required placeholder="Phone e.g. 0300-1234567" aria-label="Phone number">
+      <button class="btn btn-primary" type="submit" id="trackBtn">Track Order</button>
+    </form>
+    <div id="trackResult"></div>
+    <div id="myOrders"></div>
+  </div>
+</section>
+
+<!-- ================= WISHLIST ================= -->
+<section class="wishlist" id="wishlist" data-page="wishlist">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#home">Home</a> / <span>Wishlist</span></nav>
+  <div class="shop-top"><h1>❤ My Wishlist</h1><p class="note" id="wishNote"></p></div>
+  <div class="grid" id="wishGrid"></div>
+  <div class="empty" id="wishEmpty" hidden>
+    <p>Your wishlist is empty. Tap the ♡ on any product to save it here.</p>
+    <a href="#shop" class="btn btn-primary">Browse Products</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="f-about">
+      <a href="#home" class="logo light"><img class="logo-img" src="images/logo.jpg" alt=""><span>Misa Bloom <em>Studio</em></span></a>
+      <p>Blooming beauty, one stitch at a time. Handmade key chains, bouquets, gajray, bags, hair accessories & Quran covers — delivered all over Pakistan.</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/misa.bloomstudio/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+        </a>
+        <a id="waSocial" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1-1.7-1.5-3.5-1.5-5.4C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.8 26.1 16 26.1z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div>
+      <h5>Shop</h5>
+      <div id="footerCats"></div>
+      <a href="#shop">All Products</a>
+    </div>
+    <div>
+      <h5>Help</h5>
+      <a href="#how">How to Order</a>
+      <a href="#track">Track Order</a>
+      <a href="#custom">Custom Orders</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div>
+      <h5>Contact</h5>
+      <a href="tel:+923368978631">📞 0336-8978631 (WhatsApp)</a>
+      <a href="#payment">💳 EasyPaisa / JazzCash: 0312-6691321</a>
+      <a href="https://www.instagram.com/misa.bloomstudio/" target="_blank" rel="noopener">📸 @misa.bloomstudio</a>
+    </div>
+  </div>
+  <svg class="footer-brand" viewBox="0 0 1000 104" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Misa Bloom Studio">
+    <defs>
+      <linearGradient id="brandGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6c5cf"/>
+        <stop offset="1" stop-color="#c97f8d"/>
+      </linearGradient>
+    </defs>
+    <text x="0" y="100" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#brandGrad)">MISA BLOOM <tspan font-style="italic" font-weight="500">STUDIO</tspan></text>
+  </svg>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32" width="28" height="28" fill="#fff"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1-1.7-1.5-3.5-1.5-5.4C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.4S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.1 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.5z"/></svg>
+</a>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-head">
+    <h3>Your Cart</h3>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">✕</button>
+  </div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="row sm"><span>Subtotal</span><span id="cartSubtotal">Rs. 0</span></div>
+    <div class="row sm"><span>Delivery</span><span id="cartDelivery">Rs. 0</span></div>
+    <div class="row"><span>Total</span><strong id="cartTotal">Rs. 0</strong></div>
+    <button class="btn btn-primary full" id="checkoutBtn">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<div class="modal" id="productModal" hidden>
+  <div class="modal-box product-modal">
+    <button class="icon-btn close" data-close aria-label="Close">✕</button>
+    <div class="pm-img">
+      <div class="pm-main" id="pmMain"></div>
+      <div class="pm-thumbs" id="pmThumbs"></div>
+    </div>
+    <div class="pm-info">
+      <span class="pm-cat" id="pmCat"></span>
+      <h3 id="pmName"></h3>
+      <p class="pm-price" id="pmPrice"></p>
+      <p id="pmDesc"></p>
+      <div class="pm-options" id="pmOptions" hidden>
+        <span class="opt-label">Choose colour / design:</span>
+        <div class="opt-list" id="pmOptionList"></div>
+        <p class="opt-error" id="pmOptError" hidden>Please choose an option first 🌸</p>
+      </div>
+      <div class="qty-row" id="pmBuy">
+        <div class="qty">
+          <button type="button" id="pmMinus">−</button>
+          <span id="pmQty">1</span>
+          <button type="button" id="pmPlus">+</button>
+        </div>
+        <button class="btn btn-primary" id="pmAdd">Add to Cart</button>
+        <button class="wish-btn lg" id="pmWish" aria-label="Add to wishlist">♡</button>
+      </div>
+      <a class="btn btn-wa" id="pmCustom" href="#" target="_blank" rel="noopener">💬 Customize on WhatsApp</a>
+      <p class="note" id="pmNote">🎨 Want different colours or a name added? Tap "Customize on WhatsApp".</p>
+      <ul class="pm-perks">
+        <li>🚚 Delivery all over Pakistan</li>
+        <li>🧶 100% handmade</li>
+        <li>💳 EasyPaisa & JazzCash</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHECKOUT ================= -->
+<div class="modal" id="checkoutModal" hidden>
+  <div class="modal-box">
+    <button class="icon-btn close" data-close aria-label="Close">✕</button>
+    <h3>Checkout</h3>
+    <form id="checkoutForm" class="checkout-form">
+      <h4 class="step-title"><span>1</span> Delivery details</h4>
+      <label>Full Name<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Phone Number<input name="phone" type="tel" required placeholder="03xx-xxxxxxx" pattern="^(\+92|0)?3[0-9]{2}-?[0-9]{7}$" title="Enter a valid Pakistani mobile number, e.g. 0300-1234567" autocomplete="tel"></label>
+      <label>City<input name="city" required minlength="2" maxlength="60" autocomplete="address-level2"></label>
+      <label>Complete Address<textarea name="address" rows="2" required minlength="5" maxlength="300" autocomplete="street-address"></textarea></label>
+      <label>Order Note (optional)<textarea name="note" rows="2" maxlength="500" placeholder="Gift message, landmark…"></textarea></label>
+
+      <h4 class="step-title"><span>2</span> Order summary</h4>
+      <div class="summary" id="checkoutSummary"></div>
+
+      <h4 class="step-title"><span>3</span> Payment</h4>
+      <fieldset class="pay-choice">
+        <label class="radio"><input type="radio" name="payment" value="EasyPaisa" required checked><span>EasyPaisa</span></label>
+        <label class="radio"><input type="radio" name="payment" value="JazzCash"><span>JazzCash</span></label>
+      </fieldset>
+      <div class="pay-info">
+        <span>Send <strong id="payAmount">Rs. 0</strong> to <strong>0312-6691321</strong>
+        <button type="button" class="copy-btn" data-copy="03126691321">Copy</button></span>
+      </div>
+      <label>Transaction ID (TID)<input name="tid" required placeholder="e.g. 12345678901" minlength="6" maxlength="30" pattern="[A-Za-z0-9\-]{6,30}" title="Enter the Transaction ID from your EasyPaisa / JazzCash receipt (letters and numbers only)"></label>
+      <label>Paid from number<input name="paidFrom" type="tel" required maxlength="20" placeholder="Number you sent payment from"></label>
+
+      <p class="form-error" id="orderError" hidden></p>
+      <button class="btn btn-primary full" type="submit" id="placeOrderBtn">Confirm Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ORDER CONFIRMED ================= -->
+<div class="modal" id="successModal" hidden>
+  <div class="modal-box success-box">
+    <button class="icon-btn close" data-close aria-label="Close">✕</button>
+    <div class="success-icon">✓</div>
+    <h3>Order Confirmed!</h3>
+    <p class="note">Thank you for shopping with Misa Bloom Studio 🌸</p>
+    <div class="order-id">Order No. <strong id="successId"></strong></div>
+    <div class="summary" id="successSummary"></div>
+    <p class="note">Please save your order number. We'll verify your payment and contact you on <strong id="successPhone"></strong> with dispatch details.</p>
+    <p class="demo-warning" id="demoWarning" hidden>💻 Local mode: this order is saved in this browser only (visible in admin.html on this computer). Connect Supabase so orders from every customer reach the admin panel.</p>
+    <button class="btn btn-primary full" data-close>Continue Shopping</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="config.js?v=10"></script>
+<script src="products.js?v=10"></script>
+<script src="local-store.js?v=10"></script>
+<script src="script.js?v=10"></script>
+</body>
 </html>
